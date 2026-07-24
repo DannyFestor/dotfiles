@@ -60,3 +60,23 @@ default=(
 sketchybar --default "${default[@]}"
 
 # Items are declared in subsequent tasks. See file layout in the design spec.
+
+# ──────────────────────────────────────────────────────────────────────────────
+# LEFT — FlashSpace workspace row
+# ──────────────────────────────────────────────────────────────────────────────
+WORKSPACE_COUNT=$($FLASHSPACE list-workspaces | wc -l | tr -d ' ')
+for i in $(seq 1 "$WORKSPACE_COUNT"); do
+  sketchybar --add item workspace.$i left \
+              --set workspace.$i \
+                icon="$i" \
+                icon.color=$MANTLE \
+                label.drawing=off \
+                background.color=$SURFACE0 \
+                click_script="$FLASHSPACE workspace --number $i" \
+                script="$PLUGIN_DIR/workspace.sh" \
+                padding_left=3 padding_right=3
+done
+sketchybar --add event flashspace_workspace_change
+for i in $(seq 1 "$WORKSPACE_COUNT"); do
+  sketchybar --subscribe workspace.$i flashspace_workspace_change
+done
