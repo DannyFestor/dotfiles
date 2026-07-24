@@ -114,3 +114,18 @@ sketchybar --add item media center \
              update_freq=2 \
              script="$PLUGIN_DIR/media.sh" \
              click_script="osascript -e 'tell application \"Spotify\" to playpause'"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# CENTER — Weather (wttr.in, hourly)
+# ──────────────────────────────────────────────────────────────────────────────
+sketchybar --add item weather center \
+           --set weather \
+             background.color=$YELLOW \
+             icon.color=$MANTLE \
+             label.color=$MANTLE \
+             icon="—" \
+             label="—" \
+             padding_left=4 padding_right=4 \
+             update_freq=3600 \
+             script="$PLUGIN_DIR/weather.sh" \
+             click_script='open "https://wttr.in/?format=3"'
