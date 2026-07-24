@@ -109,10 +109,8 @@ sketchybar --add item media center \
              background.color=$SURFACE0 \
              icon.color=$TEXT \
              label.color=$TEXT \
-             icon="" \
              label="—" \
              padding_left=4 padding_right=4 \
+             update_freq=2 \
              script="$PLUGIN_DIR/media.sh" \
-             click_script="osascript -e 'tell application \"Music\" to playpause'" \
-           --add event media_change \
-           --subscribe media media_change
+             click_script="osascript -e 'tell application \"Spotify\" to playpause'"
