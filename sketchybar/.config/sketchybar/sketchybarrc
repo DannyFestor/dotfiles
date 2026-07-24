@@ -129,17 +129,3 @@ sketchybar --add item weather center \
              update_freq=3600 \
              script="$PLUGIN_DIR/weather.sh" \
              click_script='open "https://wttr.in/?format=3"'
-
-# ──────────────────────────────────────────────────────────────────────────────
-# RIGHT — Microphone (mute indicator + toggle)
-# ──────────────────────────────────────────────────────────────────────────────
-sketchybar --add item mic right \
-           --set mic \
-             background.color=$RED \
-             icon.color=$MANTLE \
-             label.drawing=off \
-             icon="MIC" \
-             padding_left=4 padding_right=4 \
-             update_freq=5 \
-             script="$PLUGIN_DIR/mic.sh" \
-             click_script="$PLUGIN_DIR/mic.sh toggle"
