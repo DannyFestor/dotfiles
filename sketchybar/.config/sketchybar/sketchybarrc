@@ -64,16 +64,23 @@ sketchybar --default "${default[@]}"
 # ──────────────────────────────────────────────────────────────────────────────
 # LEFT — FlashSpace workspace row
 # ──────────────────────────────────────────────────────────────────────────────
-WORKSPACE_COUNT=$($FLASHSPACE list-workspaces | wc -l | tr -d ' ')
-for i in $(seq 1 "$WORKSPACE_COUNT"); do
+# Read workspace names into an array (one per line, preserving spaces)
+WORKSPACE_NAMES=()
+while IFS= read -r line; do
+  [ -n "$line" ] && WORKSPACE_NAMES+=("$line")
+done < <($FLASHSPACE list-workspaces)
+
+for i in "${!WORKSPACE_NAMES[@]}"; do
+  sid=$((i + 1))
+  name="${WORKSPACE_NAMES[i]}"
   sketchybar --add item workspace.$i left \
               --set workspace.$i \
-                icon="$i" \
+                icon="$sid" \
                 icon.color=$MANTLE \
                 label.drawing=off \
                 background.color=$SURFACE0 \
-                click_script="$FLASHSPACE workspace --number $i" \
-                script="$PLUGIN_DIR/workspace.sh" \
+                click_script="$FLASHSPACE workspace --name \"$name\"" \
+                script="$PLUGIN_DIR/workspace.sh \"$name\"" \
                 padding_left=3 padding_right=3
 done
 sketchybar --add event flashspace_workspace_change
