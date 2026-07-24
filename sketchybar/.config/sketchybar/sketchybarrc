@@ -80,3 +80,5 @@ sketchybar --add event flashspace_workspace_change
 for i in $(seq 1 "$WORKSPACE_COUNT"); do
   sketchybar --subscribe workspace.$i flashspace_workspace_change
 done
+# Recolor pills once on boot — workspace.sh re-queries FlashSpace for the active one
+sketchybar --trigger flashspace_workspace_change
