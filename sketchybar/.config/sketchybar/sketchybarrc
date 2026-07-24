@@ -101,3 +101,18 @@ sketchybar --add item front_app left \
              label.padding_left=12 \
              script="$PLUGIN_DIR/front_app.sh" \
            --subscribe front_app front_app_switched
+# ──────────────────────────────────────────────────────────────────────────────
+# CENTER — Media (now playing)
+# ──────────────────────────────────────────────────────────────────────────────
+sketchybar --add item media center \
+           --set media \
+             background.color=$SURFACE0 \
+             icon.color=$TEXT \
+             label.color=$TEXT \
+             icon="" \
+             label="—" \
+             padding_left=4 padding_right=4 \
+             script="$PLUGIN_DIR/media.sh" \
+             click_script="osascript -e 'tell application \"Music\" to playpause'" \
+           --add event media_change \
+           --subscribe media media_change
