@@ -8,7 +8,8 @@ return {
         "shfmt",
 
         -- php
-        "intelephense",
+        -- "intelephense",
+        "phpantom_lsp",
         "phpstan",
         "pint",
 
@@ -24,7 +25,11 @@ return {
         "lua-language-server",
         "stylua",
 
-        -- "tsserver",
+        -- typescript
+        "typescript-language-server",
+        "vtsls",
+        -- vue
+        "vue-language-server",
       },
     },
   },
@@ -36,35 +41,46 @@ return {
       ---@type lspconfig.options
       servers = {
         stylua = {},
-        intelephense = {},
+        -- intelephense = {},
+        phpantom_lsp = {},
         gofmt = {},
         goimports = {},
-        -- tsserver = {},
+        vtsls = {
+          keys = {
+            {
+              "<leader>cR",
+              function()
+                Snacks.rename.rename_file()
+              end,
+              desc = "Rename File",
+            },
+          },
+        },
+        vue_ls = {},
       },
 
-      dependencies = {
-        "jose-elias-alvarez/typescript.nvim",
-        init = function()
-          require("lazyvim.util").lsp.on_attach(function(_, buffer)
-          -- stylua: ignore
-          vim.keymap.set( "n", "<leader>co", "TypescriptOrganizeImports", { buffer = buffer, desc = "Organize Imports" })
-            vim.keymap.set("n", "<leader>cR", "TypescriptRenameFile", { desc = "Rename File", buffer = buffer })
-          end)
-        end,
-      },
-
-      -- you can do any additional lsp server setup here
-      -- return true if you don't want this server to be setup with lspconfig
-      ---@type table<string, fun(server:string, opts:_.lspconfig.options):boolean?>
-      setup = {
-        -- example to setup with typescript.nvim
-        tsserver = function(_, opts)
-          require("typescript").setup({ server = opts })
-          return true
-        end,
-        -- Specify * to use this function as a fallback for any server
-        -- ["*"] = function(server, opts) end,
-      },
+      setup = {},
     },
+  },
+
+  -- vtsls + vue plugin for .vue SFC TypeScript support
+  {
+    "neovim/nvim-lspconfig",
+    opts = function(_, opts)
+      opts.servers.vtsls.filetypes = vim.list_extend(
+        opts.servers.vtsls.filetypes
+          or { "javascript", "javascriptreact", "javascript.jsx", "typescript", "typescriptreact", "typescript.tsx" },
+        { "vue" }
+      )
+      LazyVim.extend(opts.servers.vtsls, "settings.vtsls.tsserver.globalPlugins", {
+        {
+          name = "@vue/typescript-plugin",
+          location = LazyVim.get_pkg_path("vue-language-server", "/node_modules/@vue/language-server"),
+          languages = { "vue" },
+          configNamespace = "typescript",
+          enableForWorkspaceTypeScriptVersions = true,
+        },
+      })
+    end,
   },
 }
