@@ -49,3 +49,18 @@ if [ -f '/Users/danny/.gcloud/google-cloud-sdk/completion.zsh.inc' ]; then . '/U
 # bun completions
 [ -s "/Users/danny/.bun/_bun" ] && source "/Users/danny/.bun/_bun"
 
+
+# opencode
+export PATH=/Users/danny/.opencode/bin:$PATH
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/danny/.local/bin:$PATH"
+
+# Vite+ bin (https://viteplus.dev)
+. "/Users/danny/.vite-plus/env"
+
+
+# Vite+ bin (https://viteplus.dev)
+. "/Users/danny/git/go-html-template/.vite-plus/env"
+

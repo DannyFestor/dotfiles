@@ -46,16 +46,25 @@ fi
 up-all() {
   startAll=$EPOCHSECONDS
   local steps=(
-    "Homebrew"            "brew update && brew upgrade"
-    "Mise"                "mise up"
+    "Homebrew"            "brew update && brew upgrade --yes"
+    "Mise"                "mise up --yes"
     "Vite+"               "vp upgrade"
-    "Composer"            "composer self-update && composer global update"
-    "Mago"                "mago self-update"
+    "Composer"            "composer self-update --no-interaction && composer global update --no-interaction"
+    "Mago"                "mago self-update --no-confirm"
     "Rustup"              "rustup upgrade"
     "Bun"                 "bun upgrade"
-    "pnpm (global)"       "pnpm -g update"
+    "Flutter"             "flutter upgrade"
+    "pnpm (global)"       "pnpm -g update --latest"
     "npm (global)"        "npm -g update"
+    # "serena mcp"          "uv tool upgrade serena-agent"
     "Claude"              "claude upgrade"
+    "Opencode2"           "opencode2 update"
+    "Pi"                  "pi update"
+    "Google Antigravity"  "agy update"
+    "Cursor CLI"          "agent update"
+    "Copilot"             "copilot update"
+    "GPT Codex"           "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
+    "Agent Skills"        "npx --yes skills update --global"
   )
   local i name cmd start rc total=${#steps[@]}
   for ((i=1; i<=total; i+=2)); do

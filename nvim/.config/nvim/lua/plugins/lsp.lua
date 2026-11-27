@@ -25,6 +25,9 @@ return {
         "lua-language-server",
         "stylua",
 
+        -- odin
+        "ols",
+
         -- typescript
         "typescript-language-server",
         "vtsls",
@@ -45,6 +48,8 @@ return {
         phpantom_lsp = {},
         gofmt = {},
         goimports = {},
+        ols = {},
+        dartls = {},
         vtsls = {
           keys = {
             {
