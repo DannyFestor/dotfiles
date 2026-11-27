@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lenses"
+  short_description: "One HTML page per lens on the current branch"
+policy:
+  allow_implicit_invocation: false

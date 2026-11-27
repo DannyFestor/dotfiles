@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly SKILLS_DIR="$HOME/.agents/skills"
+readonly CLAUDE_SKILLS_DIR="$HOME/.claude/skills"
+readonly SKILL_LOCK="$HOME/.agents/.skill-lock.json"
+
+locked_sources() {
+  jq -r '[.skills[].source] | unique[]' "$SKILL_LOCK"
+}
+
+locked_skills_from() {
+  local source="$1"
+
+  jq -r --arg source "$source" '.skills | to_entries[] | select(.value.source == $source) | .key' "$SKILL_LOCK"
+}
+
+install_source() {
+  local source="$1"
+  local skill
+  local skills=()
+
+  while read -r skill; do
+    skills+=("$skill")
+  done < <(locked_skills_from "$source")
+
+  npx -y skills@latest add "$source" --global --agent claude-code codex --skill "${skills[@]}" --yes < /dev/null
+}
+
+install_locked_skills() {
+  local source
+
+  while read -r source; do
+    install_source "$source"
+  done < <(locked_sources)
+}
+
+link_into_claude() {
+  local skill_dir="$1"
+  local name
+
+  name="$(basename "$skill_dir")"
+
+  ln -sfn "../../.agents/skills/$name" "$CLAUDE_SKILLS_DIR/$name"
+}
+
+link_all_into_claude() {
+  local skill_dir
+
+  mkdir -p "$CLAUDE_SKILLS_DIR"
+
+  for skill_dir in "$SKILLS_DIR"/*/; do
+    link_into_claude "${skill_dir%/}"
+  done
+}
+
+install_locked_skills
+link_all_into_claude

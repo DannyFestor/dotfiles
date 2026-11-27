@@ -93,6 +93,11 @@ echo COPYING .ideavimrc
 rm -rf $HOME/.ideavimrc
 stow --target=$HOME jetbrains
 
+# Agent instructions, own skills and skill lock
+echo LINKING agents
+stow --target=$HOME agents
+restore-skills
+
 # installing fzf-tab
 mkdir -p $HOME/.config/
 git clone https://github.com/Aloxaf/fzf-tab $HOME/.config/

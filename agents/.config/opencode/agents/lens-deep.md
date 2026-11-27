@@ -1,0 +1,1 @@
+../../../.agents/skills/lenses/harness/opencode/agents/lens-deep.md

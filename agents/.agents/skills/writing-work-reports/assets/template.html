@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<title>$title</title>
+<style>
+  @page { size: A4; margin: 12mm 16mm 10mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "YuGothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.55;
+    color: #1d1d1f;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; text-decoration: none; }
+  h1 { text-align: center; font-size: 20pt; font-weight: 500; margin: 0 0 4mm; }
+  h1:lang(ja) { letter-spacing: 0.3em; }
+  h2 {
+    font-size: 11pt; font-weight: 600; margin: 5mm 0 2mm;
+    padding-left: 2.5mm; border-left: 3px solid #1f2a44;
+  }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .addressee { width: 52%; }
+  .addressee .client {
+    font-size: 13pt; padding-bottom: 1mm; border-bottom: 1px solid #1d1d1f; margin-bottom: 1.5mm;
+  }
+  .addressee .contact { font-size: 11pt; }
+  .meta { width: 42%; }
+  .meta table { width: 100%; border-collapse: collapse; }
+  .meta td { padding: 0.6mm 0; }
+  .meta td:last-child { text-align: right; }
+  .reporter { text-align: right; margin-top: 3mm; font-size: 11pt; }
+  .lead { margin: 3mm 0 2mm; }
+  .summary { display: flex; justify-content: space-between; align-items: flex-end; }
+  .facts { border-collapse: collapse; margin-bottom: 3mm; }
+  .facts th { text-align: left; font-weight: 400; color: #555; padding: 0.6mm 8mm 0.6mm 0; white-space: nowrap; }
+  .facts td { padding: 0.6mm 0; }
+  .total {
+    display: inline-flex; gap: 8mm; align-items: center;
+    background: #eef3fa; padding: 2.5mm 5mm; margin-bottom: 3mm; line-height: 1.4;
+  }
+  .total .value { font-size: 14pt; }
+  table.grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.grid th {
+    background: #1f2a44; color: #fff; font-weight: 400; text-align: left; padding: 1.2mm 2mm;
+    white-space: nowrap;
+  }
+  table.grid th.center { text-align: center; }
+  table.grid th.num { text-align: right; }
+  table.grid td { padding: 1mm 2mm; border-bottom: 1px solid #dfe5ee; vertical-align: top; }
+  table.grid tr.off td { background: #f5f6f8; color: #888; }
+  table.grid tfoot td { border-top: 1.5px solid #1f2a44; border-bottom: none; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; }
+  .center { text-align: center; }
+  .daily td { height: 5mm; padding-top: 0; padding-bottom: 0; vertical-align: middle; font-size: 8.5pt; line-height: 1; }
+  .page-break { break-before: page; }
+  .topic { margin-bottom: 4.5mm; break-inside: avoid; font-size: 9pt; line-height: 1.5; }
+  .topic h3 {
+    font-size: 10.5pt; font-weight: 600; margin: 0 0 2mm;
+    padding-bottom: 1mm; border-bottom: 1px solid #dfe5ee;
+  }
+  .topic-meta { border-collapse: collapse; margin-bottom: 1.5mm; font-size: 8.5pt; }
+  .topic-meta th { text-align: left; font-weight: 400; color: #555; padding: 0.3mm 5mm 0.3mm 0; white-space: nowrap; }
+  .topic-meta td { padding: 0.3mm 0; }
+  .topic-summary { margin: 0 0 1.5mm; }
+  .topic-items { margin: 0; padding-left: 5mm; }
+  .topic-items li { margin-bottom: 1mm; }
+  .item-title { font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>$title</h1>
+
+  <div class="header">
+    <div class="addressee">
+      <div class="client">$client_line</div>
+      <div class="contact">$contact_line</div>
+    </div>
+    <div class="meta">
+      <table>$meta_rows</table>
+      <div class="reporter">$reporter</div>
+    </div>
+  </div>
+
+  <p class="lead">$lead</p>
+
+  <div class="summary">
+    <table class="facts">$fact_rows</table>
+    <div class="total">
+      <span>$total_label</span>
+      <span class="value">$total_hours $hours_unit</span>
+    </div>
+  </div>
+
+  <h2>$section_hours</h2>
+  <table class="grid daily">
+    <thead>
+      <tr><th style="width:16mm">$column_date</th><th style="width:13mm" class="center">$column_weekday</th><th>$column_work</th><th style="width:28mm" class="num">$column_hours</th></tr>
+    </thead>
+    <tbody>$daily_rows</tbody>
+    <tfoot>
+      <tr><td colspan="3">$total_row</td><td class="num">$total_hours</td></tr>
+    </tfoot>
+  </table>
+
+  <div class="page-break"></div>
+
+  <h2>$section_work</h2>
+  $topic_sections
+</body>
+</html>
