@@ -1,22 +1,21 @@
 # Lens: horizons
 
-What this branch makes possible or necessary next: modules to deepen, improvements the spec put off, features next to this one, and other follow-ups. Each item is a proposal with its evidence, for Danny to accept or drop.
+What this branch makes possible next for the people who use the product: new features it opens up, and improvements to it that users would notice. Each item is a proposal with its evidence, for Danny to accept or drop. Only list ideas you would argue for; an empty section beats a weak item.
 
 ## Gather
 
-- The spec's out-of-scope list, deferred decisions, follow-ups and further notes from `context.md`.
-- The modules the diff touches: their interfaces, their callers, and the tests that reach them. Use the vocabulary of the `codebase-design` skill (deep module, seam, interface) when it is installed.
-- Neighbouring code that does the same job for another resource or route, and the linked tickets in the spec.
-- Notes left in commits, `TODO` and `FIXME` lines the diff adds or touches, and gaps in docs, logs or metrics near the change.
+- The ticket, the spec and every linked doc in `context.md`; the parent ticket and its sibling tickets when the spec names them; the spec's out-of-scope list, deferred decisions and further notes.
+- What the diff now lets a user or an API client do, and what they still cannot do around it: the next step in their task, the same action on another resource, the bulk or undo version of a single action.
+- Neighbouring features that do the same job differently, and the consumer of this change in another repo.
 
 ## Sections, in this order
 
-1. **Deepening opportunities**: a ranked list of at most five places where the diff left a module shallow or a seam missing. Each item: the module and `path:line`, what a deeper interface would hide, and what it would make easier.
-2. **Future improvements**: a ranked list of at most five improvements to what the branch built. Each item quotes the spec line or names the `path:line` that shows the gap.
-3. **Adjacent features**: a ranked list of at most five features next to this one: the same behaviour for another resource, the consumer of this change in another repo, the step a user takes next. Each item names the neighbour by `path:line`, route or ticket key.
-4. **Other follow-ups**: a ranked list of at most five items that fit none of the sections above: docs drift, missing monitoring, test gaps, data cleanup.
-5. **Ticket drafts**: a table with one row per item above: the item, size (`S`, `M` or `L`), value (`high`, `medium` or `low`), and a Jira summary of at most 12 words in the form `[BE] Imperative description` or `[UI] Imperative description`.
+1. **New features**: a ranked list of features this branch opens up. Each item says what the user can do, who benefits and why, and the evidence that points to it: a spec or ticket line, a sibling ticket, a route or `path:line` the feature would build on.
+2. **Improvements users would feel**: a ranked list of improvements to what the branch built that change the experience: UX, API ergonomics, limits, speed. Each item names the current behaviour by `path:line` or route, and what the user gains.
+3. **Ticket drafts**: a table with one row per item above: the item, size (`S`, `M` or `L`), value (`high`, `medium` or `low`), and a ticket title of at most 12 words with an imperative description, in the format the project's layer names.
 
-The badges on every ranked list are the value: `high`, `medium` or `low`. A section without a supported item says `none` and what was looked at.
+Out of scope for this lens: tests, refactors, docs, cleanups, monitoring and other maintenance. Other lenses and the reviews cover them.
 
-**Done when** every item cites evidence, every section has its items or its `none`, and every item has a row in the ticket drafts table.
+The badges on every ranked list are the value: `high`, `medium` or `low`. A section without an item worth proposing says `none` and what was looked at.
+
+**Done when** every item names who benefits and cites evidence, every section has its items or its `none`, and every item has a row in the ticket drafts table.

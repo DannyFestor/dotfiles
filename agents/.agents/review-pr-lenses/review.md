@@ -1,6 +1,6 @@
 # PR review procedure
 
-Shared by the `review-pr` and `review-own-pr` skills. This file produces the merged finding list; the calling skill names any extra lenses, the output folder `<out>`, and writes the output. Paths below are relative to this file's folder.
+`review-own-pr` follows this whole file; `review-pr` runs its own lean review over the same contract and lens files, and uses step 2's second reviewer and step 3.2's Proof runs. This file produces the merged finding list; the calling skill names any extra lenses, the output folder `<out>`, and writes the output. A project's layer may add its own inputs (the Standards point, a retro file, how to start its test services). Paths below are relative to this file's folder.
 
 ## 1. Pin the diff
 
@@ -19,7 +19,7 @@ Files in `<out>` carry the provider that wrote them: `<provider>-review.md` and 
 
 The second reviewer works in a worktree of its own, so it can write and run proofs without touching the review folder: `git worktree add -b <branch>-second-review "${TMPDIR:-/tmp}/review-worktrees/<repo>-<branch>-second-review" HEAD`, with `<branch>` the current branch (the short HEAD SHA when detached) and `<repo>` the folder name. When that path or branch exists from an earlier run, remove it first, as step 3 does.
 
-Start the second reviewer first, because it is the slowest reviewer: call `orchestrator_capabilities` once, then `delegate_task` with that `target`, `mode: "async"`, `role: "review"`, `title: "<repo> second review"`, and this brief, filled in:
+Start the second reviewer first, because it is the slowest reviewer: call `orchestrator_capabilities` once, then `delegate_task` with that `target`, `mode: "async"`, `role: "review"`, `title: "<repo> second review"`, and this brief, filled in. When the calling skill names a retro file for it, add the bracketed retro step; otherwise leave it out.
 
 ```
 You are the second reviewer of a PR review, blind to the other reviewers. Break this change, and prove each break with a run. You commit nothing, push nothing and post nothing.
@@ -33,6 +33,8 @@ Review the diff against those checklists, the repo's documented rules and the sp
 Install the dependencies and start the services the repo's AGENTS.md names for tests, then run the build, lint and tests of the packages the diff touches, and save their output to <out>/<your provider>-checks.txt. Write the tests and scripts that prove your findings in this worktree, where they would live in the repo, and run them; the worktree is removed after the review. Stop any service you started before your reply.
 
 Every `input` finding carries the Proof you ran (contract.md, Proof). Report every finding in contract.md's shape, numbered X1, X2, …, ordered by severity, then path. <The calling skill's report bar, when it sets one.> Write them to <out>/<your provider>-review.md, headed `# <Provider> review: <repo> at <short head SHA>`, with a last section `## Checked` listing what you covered and the commands you ran.
+
+[Then write a retro of your own review run to <retro file>, as the retro skill the calling skill names says. On a provider without Claude transcripts, take the token counts from your own session log (Codex: the last `token_count` event of `~/.codex/sessions/<date>/rollout-*.jsonl`): input, cached input, output.]
 
 Reply with the findings list and one `Wrote: <path>` line per file you wrote.
 ```

@@ -39,7 +39,7 @@ Each cell is model · effort. A skill that says "the planner row" takes that row
 | standard | `sonnet` · medium | `gpt-6.2-sol` · medium | `opencode-go/glm-5.3-flash` · high |
 | fast | `haiku` · low | `gpt-6.1-terra` · low | `opencode-go/deepseek-v4.1-flash` · low |
 
-- **Lenses** explain a branch and gate nothing. Their tiers take these rows: light the fast row, standard the standard row, deep the design reviewer row. On Claude they run as the `lens-light`, `lens-standard` and `lens-deep` agents, which carry their own model (`lens-deep` the session's); a skill that passes the row's model and effort overrides it.
+- **Lenses** explain a branch and gate nothing. Their tiers take these rows: light the fast row, standard the standard row, deep the design reviewer row. The `lenses` skill passes each tier's model and effort on every dispatch, so a lens never runs on the session's model; on Claude it dispatches the `lens-light`, `lens-standard` and `lens-deep` agents.
 - **Second reviewer**: a review skill that names one runs it on the other provider, so every review carries two providers' opinions. From a Claude session: `codex`, `gpt-6.2-sol` · `reasoningEffort: high`. From a Codex session: `claudeAgent`, `claude-opus-5-5` · `effort: high`. From an OpenCode session: ask Danny. It holds one fan-out slot, and its own subagents stay on its provider.
 
 ## Launching

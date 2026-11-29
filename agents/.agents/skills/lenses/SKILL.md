@@ -5,7 +5,7 @@ argument-hint: "[fixed-point] [--lens a,b] [--ask \"question\"] [--ticket KEY]"
 disable-model-invocation: true
 ---
 
-Turn the current branch into one HTML page per lens under `.scratch/<ticket>/lenses/`, plus an index. You orchestrate; subagents write the pages. Paths below are relative to this skill's folder; `<folder>` is the output folder.
+Turn the current branch into one HTML page per lens under `.scratch/<ticket>/lenses/`, plus an index. A project's own `hub-lenses` layer may name another folder, other spec sources and its ticket format; follow this file with those inputs. You orchestrate; subagents write the pages. Paths below are relative to this skill's folder; `<folder>` is the output folder.
 
 ## 1. Pin the diff
 
@@ -38,15 +38,17 @@ Every subagent reads this file instead of re-deriving it. Fill every heading:
 | `spec-divergence`, `review-questions`, `troubles`, `horizons` | deep |
 | `ask` (one per `--ask`) | standard |
 
-`--lens a,b` narrows the set. Move a lens one tier up when the numstat exceeds 2,000 changed lines or the spec exceeds 300 lines, and record the move in the index.
+**Which lenses run:** below 1,000 changed lines (the numstat's added plus deleted lines), the **small set**: `spec-divergence`, `test-map`, `review-questions`, `horizons`. From 1,000 lines, every lens in the table. `--lens a,b` replaces either set, and each `--ask` adds an `ask` lens. Record the set and the line count in the index.
 
-A tier names a subagent: `lens-light`, `lens-standard`, `lens-deep` (see `INSTALL.md`). When the harness has no such subagent, use its default subagent and record `default agent` in the index.
+Move a light or standard lens one tier up when the numstat exceeds 2,000 changed lines or the spec exceeds 300 lines, and record the move in the index. A deep lens stays deep.
+
+A tier names a subagent: `lens-light`, `lens-standard`, `lens-deep` (see `INSTALL.md`). Every dispatch passes `model` and `effort` for its tier from the lens rows of `~/.agents/procedures/model-routing.md`, in your provider's column, so a lens never inherits the session's model. When the harness has no such subagent, use its default subagent with the same model and effort, and record `default agent` in the index.
 
 `troubles` runs as a **fork** when this session implemented the branch and the harness can fork; the fork reads the same files as any lens. Otherwise it runs on `lens-deep`.
 
 ## 5. Dispatch
 
-One message, every lens, in the background. Each prompt is exactly:
+One message, every lens of the chosen set, in the foreground, each with its tier's `model` and `effort`: the message returns when every lens has replied. Each prompt is exactly:
 
 ```
 Lens: <name>. Tier: <tier>. Agent: <agent name>.
@@ -62,7 +64,7 @@ A reply without a digest block, or a digest whose file does not exist, gets one 
 
 ## 7. Write the index
 
-Copy `template.html` to `<folder>/index.html` with lens `index`, title "Lenses on <ticket>", and one section holding a table: lens, status pill, tier pill, agent, digest, top finding, link to the page. Add a row for `context.md`. Then open the index (`open` on macOS, `xdg-open` elsewhere).
+Copy `template.html` to `<folder>/index.html` with lens `index`, title "Lenses on <ticket>", and one section holding a table: lens, status pill, tier pill, agent, digest, top finding, link to the page. Add a row for `context.md`. Leave it unopened; Danny opens it from the path in the report.
 
 ## 8. Report
 
