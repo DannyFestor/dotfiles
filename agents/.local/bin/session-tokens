@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+// Prints the tokens one Claude Code session and its subagents processed, read from the session's transcript:
+// a total, one line per kind of agent and model, and the largest subagents. hub-retro puts the output in the retro file.
+// A turn's tokens are all the model read and wrote in that turn, so a total is mostly cache reads. The harness's
+// `subagent_tokens` is a smaller number: a subagent's context size at its last turn.
+//
+// Usage: session-tokens.mjs [session id]     default: $CLAUDE_CODE_SESSION_ID
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+const PROJECTS = join(homedir(), '.claude', 'projects');
+const SESSION_LABEL = 'session';
+const LARGEST_SHOWN = 3;
+const KINDS = [
+  { name: 'output', field: 'output_tokens' },
+  { name: 'cache write', field: 'cache_creation_input_tokens' },
+  { name: 'cache read', field: 'cache_read_input_tokens' },
+  { name: 'fresh input', field: 'input_tokens' },
+];
+
+function fail(message) {
+  console.error(`session-tokens: ${message}`);
+  process.exit(2);
+}
+
+/** The transcript of a session, whichever project folder holds it. */
+function transcriptOf(sessionId) {
+  const transcript = readdirSync(PROJECTS)
+    .map((project) => join(PROJECTS, project, `${sessionId}.jsonl`))
+    .find(existsSync);
+  return transcript ?? fail(`no transcript for session ${sessionId} under ${PROJECTS}`);
+}
+
+/** A transcript's entries. The running session's last line can be half written, so a line that does not parse is left out. */
+function entriesOf(transcript) {
+  return readFileSync(transcript, 'utf8').split('\n').flatMap((line) => {
+    try {
+      return [JSON.parse(line)];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** One turn per API response. A transcript logs a response once per content block, each line repeating its usage. */
+function turnsOf(transcript) {
+  const turns = new Map();
+  for (const { type, message } of entriesOf(transcript)) {
+    if (type === 'assistant' && message?.usage) turns.set(message.id, { model: message.model, tokens: tokensOf(message.usage) });
+  }
+  return [...turns.values()];
+}
+
+const tokensOf = (usage) => Object.fromEntries(KINDS.map(({ name, field }) => [name, usage[field] ?? 0]));
+const addTokens = (left, right) => Object.fromEntries(KINDS.map(({ name }) => [name, left[name] + right[name]]));
+const sumTokens = (turns) => turns.map((turn) => turn.tokens).reduce(addTokens, tokensOf({}));
+const totalOf = (tokens) => KINDS.reduce((total, { name }) => total + tokens[name], 0);
+
+function subagentOf(transcript) {
+  const { agentType, description } = JSON.parse(readFileSync(transcript.replace(/\.jsonl$/, '.meta.json'), 'utf8'));
+  return { label: agentType, description, turns: turnsOf(transcript) };
+}
+
+function subagentsOf(sessionTranscript) {
+  const folder = join(sessionTranscript.replace(/\.jsonl$/, ''), 'subagents');
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).filter((file) => file.endsWith('.jsonl')).map((file) => subagentOf(join(folder, file)));
+}
+
+/** Every turn that used tokens, tagged with the agent that made it. */
+function turnsOfSession(sessionTranscript) {
+  const agents = [{ label: SESSION_LABEL, turns: turnsOf(sessionTranscript) }, ...subagentsOf(sessionTranscript)];
+  return agents
+    .flatMap((agent) => agent.turns.map((turn) => ({ ...turn, agent })))
+    .filter((turn) => totalOf(turn.tokens) > 0);
+}
+
+/** Turns grouped under the key `keyOf` gives each, as totals sorted largest first. */
+function totalsBy(turns, keyOf) {
+  const groups = Map.groupBy(turns, keyOf);
+  return [...groups]
+    .map(([key, group]) => ({ key, agents: new Set(group.map((turn) => turn.agent)).size, tokens: sumTokens(group) }))
+    .sort((left, right) => totalOf(right.tokens) - totalOf(left.tokens));
+}
+
+function formatCount(count) {
+  if (count >= 999_500) return `${(count / 1e6).toFixed(1)}M`;
+  if (count >= 1000) return `${Math.round(count / 1000)}k`;
+  return String(count);
+}
+
+const formatKinds = (tokens) => KINDS.map(({ name }) => `${name} ${formatCount(tokens[name])}`).join(' · ');
+const formatTotal = (tokens) => formatCount(totalOf(tokens));
+
+function summaryLine(turns) {
+  const tokens = sumTokens(turns);
+  return `Tokens: ${formatTotal(tokens)} processed (${formatKinds(tokens)})`;
+}
+
+function agentKindLines(turns) {
+  return totalsBy(turns, (turn) => `${turn.agent.label} · ${turn.model}`).map(({ key, agents, tokens }) => {
+    const count = key.startsWith(`${SESSION_LABEL} ·`) ? '' : ` × ${agents}`;
+    return `- ${key}${count}: ${formatTotal(tokens)}, output ${formatCount(tokens.output)}`;
+  });
+}
+
+function largestSubagentsLines(turns) {
+  const subagentTurns = turns.filter((turn) => turn.agent.label !== SESSION_LABEL);
+  const largest = totalsBy(subagentTurns, (turn) => turn.agent).slice(0, LARGEST_SHOWN);
+  if (largest.length === 0) return [];
+  return [`Largest subagents: ${largest.map(({ key, tokens }) => `${key.description} ${formatTotal(tokens)}`).join(' · ')}`];
+}
+
+const sessionId = process.argv[2] ?? process.env.CLAUDE_CODE_SESSION_ID ?? fail('no session id: pass one, or run inside a Claude Code session');
+const turns = turnsOfSession(transcriptOf(sessionId));
+console.log([summaryLine(turns), ...agentKindLines(turns), ...largestSubagentsLines(turns)].join('\n'));
