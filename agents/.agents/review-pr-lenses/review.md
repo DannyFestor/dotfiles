@@ -45,7 +45,7 @@ Then load the `code-review` skill with the **Standards point** and run its steps
 
 In the same message as the Standards and Spec sub-agents, dispatch one sub-agent per lens in the table whose **Runs** condition holds, all in the foreground: the merge needs every report, so the message returning is the wait. Each lens prompt carries the repo path, the diff command, the commit list, the spec paths `code-review` found, and: "Read `<this folder>/contract.md`, `<this folder>/lenses/<lens>.md` and the spec, then review the diff." The ERD lens prompt also carries the ERD path.
 
-Each lens's tier picks its model and effort from the review-tier table of `~/.agents/procedures/model-routing.md`, in your provider's column. The second reviewer holds one of the fan-out slots there. When the runtime refuses a dispatch for capacity, queue that lens and dispatch it on its tier as running sub-agents finish.
+Each lens's tier picks its model and effort from the review-tier table of `~/.agents/procedures/model-routing.md`, in your provider's column; dispatch it as `general-purpose` (on Claude), never as `Explore` or `Plan`, which load no `CLAUDE.md`. The second reviewer holds one of the fan-out slots there. When the runtime refuses a dispatch for capacity, queue that lens and dispatch it on its tier as running sub-agents finish.
 
 | Lens | Tier | Runs |
 |---|---|---|
