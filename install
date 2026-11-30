@@ -97,6 +97,8 @@ stow --target=$HOME jetbrains
 echo LINKING agents
 stow --target=$HOME agents
 restore-skills
+[[ -s $HOME/.config/agents/slack-own-dm ]] ||
+    echo "Slack writes stay blocked until ~/.config/agents/slack-own-dm holds your own Slack DM id."
 
 # installing fzf-tab
 mkdir -p $HOME/.config/
