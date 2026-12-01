@@ -1,8 +1,7 @@
 ---
 name: lenses
-description: Read the current branch through several lenses, one self-contained HTML page per lens, each written by its own subagent.
+description: Read the current branch through several lenses, one self-contained HTML page per lens, each written by its own subagent. Use only when Danny, a runbook or a skill names it.
 argument-hint: "[fixed-point] [--lens a,b] [--ask \"question\"] [--ticket KEY]"
-disable-model-invocation: true
 ---
 
 Turn the current branch into one HTML page per lens under `.scratch/<ticket>/lenses/`, plus an index. A project's own `hub-lenses` layer may name another folder, other spec sources and its ticket format; follow this file with those inputs. You orchestrate; subagents write the pages. Paths below are relative to this skill's folder; `<folder>` is the output folder.

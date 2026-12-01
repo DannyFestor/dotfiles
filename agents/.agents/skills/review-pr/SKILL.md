@@ -1,8 +1,7 @@
 ---
 name: review-pr
-description: Review someone else's PR by number and leave the findings as one pending GitHub review that Danny submits himself.
+description: Review someone else's PR by number and leave the findings as one pending GitHub review that Danny submits himself. Use only when Danny, a runbook or a skill names it.
 argument-hint: "<PR number or URL> [--erd <path>]"
-disable-model-invocation: true
 ---
 
 Review another person's PR and leave the findings that matter as one **pending** review on GitHub. Only Danny sees a pending review; he edits and submits it himself. This skill changes no code and never submits a review on its own: invoking it is consent to create the pending review, nothing more.

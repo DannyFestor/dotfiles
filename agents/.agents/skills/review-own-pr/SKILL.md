@@ -1,8 +1,7 @@
 ---
 name: review-own-pr
-description: Review your own PR and write a fix plan that one session executes in the PR's worktree.
+description: Review your own PR and write a fix plan that one session executes in the PR's worktree. Use only when Danny, a runbook or a skill names it.
 argument-hint: "[erd-path] [base-ref]"
-disable-model-invocation: true
 ---
 
 Review the current branch and write a report that a session fixes from, in this same worktree. A finding gets fixed only when it rests on evidence: reviewers always find something more, and fixing their preferences pulls the code away from the spec without making it better.

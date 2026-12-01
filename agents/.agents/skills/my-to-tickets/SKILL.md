@@ -1,7 +1,6 @@
 ---
 name: my-to-tickets
-description: Break a spec or grilled conversation into tracer-bullet tickets an agent can build, each declaring its blocking edges and a check per acceptance box, published to the configured tracker without stopping for approval. Danny's version of to-tickets.
-disable-model-invocation: true
+description: Break a spec or grilled conversation into tracer-bullet tickets an agent can build, each declaring its blocking edges and a check per acceptance box, published to the configured tracker without stopping for approval. Danny's version of to-tickets. Use only when Danny, a runbook or a skill names it.
 ---
 
 # To Tickets

@@ -1,7 +1,6 @@
 ---
 name: my-retro
-description: "Conduct a retrospective on a coding session: only candidates with a measured cost, written to the retro file the calling step names. Danny's version of retro."
-disable-model-invocation: true
+description: "Conduct a retrospective on a coding session: only candidates with a measured cost, written to the retro file the calling step names. Danny's version of retro. Use only when Danny, a runbook or a skill names it."
 ---
 
 Forked from Matt Pocock's `retro`. When upstream changes, compare and take what fits.

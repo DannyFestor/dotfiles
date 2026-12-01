@@ -1,7 +1,6 @@
 ---
 name: my-to-spec
-description: "Turn a grilled conversation into a spec and publish it to the project issue tracker, without stopping for confirmation. Danny's version of to-spec."
-disable-model-invocation: true
+description: "Turn a grilled conversation into a spec and publish it to the project issue tracker, without stopping for confirmation. Danny's version of to-spec. Use only when Danny, a runbook or a skill names it."
 ---
 
 Forked from Matt Pocock's `to-spec`. When upstream changes, compare and take what fits.
