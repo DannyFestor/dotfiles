@@ -30,7 +30,7 @@ Head: <full HEAD SHA the review read>
 Spec: <the spec source code-review found, or "none">
 Raw findings: <out>/<your provider>-review.md, <out>/<second provider>-review.md
 Second reviewer: <provider and model>, or none (<reason>)
-Findings per source: Claude <n>, Codex <n>, both <n>
+Findings per source: <provider> <n> per provider, both <n>
 Findings per anchor: input <n> (all proven), spec <n>, rule <n>, untested <n>, opinion <n>
 Suspicions: <n>
 

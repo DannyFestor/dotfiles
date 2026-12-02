@@ -34,7 +34,7 @@ Paths are under `~/git/the-hub/personality/`.
 
 ## Subagents and threads
 
-- **Provider, model and effort**: every subagent and thread runs on your own provider unless Danny or a skill names another; pick its model and effort for its role from `~/.agents/procedures/model-routing.md`.
+- **Provider, model and effort**: every subagent and thread runs on your own provider unless Danny, a skill or the project's billing side (`model-routing.md`, rule 5) names another; pick its model and effort for its role from `~/.agents/procedures/model-routing.md`.
 - A thread that launches another with `t3_thread_launch` ends the new thread's message with `Report to: <own thread id>` (`currentThreadId` from `t3_thread_list` with `limit: 1`).
 - A thread whose first message has that line sends its final report there with `t3_thread_send` (`mode: "queue"`): the report its skill or runbook ends with, or the blocker that stopped it. It starts with its own `link` and one line on what finished, then reports in its own chat as usual.
 - A thread that receives such a report takes the next step its skill names. With none, it tells Danny what arrived and what waits for him.

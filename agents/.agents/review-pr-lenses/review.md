@@ -15,7 +15,7 @@ Run `git diff <base>...HEAD` and `git log <base>..HEAD --oneline`. An empty diff
 
 Every review carries the opinions of two providers: the lenses run on your session's provider, and one **second reviewer** runs on the other. Take its provider, model and effort from the second-reviewer line of `~/.agents/procedures/model-routing.md`.
 
-Files in `<out>` carry the provider that wrote them: `<provider>-review.md` and `<provider>-checks.txt`, with `<provider>` one of `claude`, `codex`, `opencode`.
+Files in `<out>` carry the provider that wrote them: `<provider>-review.md` and `<provider>-checks.txt`, with `<provider>` one of `claude`, `codex`, `opencode`, `antigravity`.
 
 The second reviewer works in a worktree of its own, so it can write and run proofs without touching the review folder: `git worktree add -b <branch>-second-review "${TMPDIR:-/tmp}/review-worktrees/<repo>-<branch>-second-review" HEAD`, with `<branch>` the current branch (the short HEAD SHA when detached) and `<repo>` the folder name. When that path or branch exists from an earlier run, remove it first, as step 3 does.
 
@@ -74,7 +74,7 @@ Treat the second reviewer's findings as one more lens report, then:
 1. Open each cited `path:line`. When the quoted snippet sits on another line, correct the line; when it is nowhere in the file, drop the finding.
 2. **Run every Proof** in the review folder, one at a time: put the test or script where the Proof says, run its command, delete the file, and check that `git status` shows the folder as it was. A proof that needs services runs after starting them as the repo's AGENTS.md says. An `input` finding whose run shows the break is **proven**; its Proof stays in the finding, for the fixer to commit as the regression test. An `input` finding without a Proof, or whose run does not show the break, moves to the **suspicions** with the output your run printed. The suspicions also take each reviewer's own list, at most three per reviewer.
 3. Merge findings that describe the same problem at the same site (the same function, type or hunk) into one finding that keeps every lens label, the strongest anchor your re-read confirms (`input`, `spec`, `rule`, `untested`, then `opinion`), the highest severity that anchor allows (contract.md, Severity), and `sure` when any lens was sure and your re-read in 1 confirms it. When lenses disagree on the cause or the fix, keep each view, labelled with its lens.
-4. Give each finding its **source**: the provider whose reviewers raised it, `Claude`, `Codex` or `OpenCode`, or both joined by a comma when both did. A second-reviewer finding keeps its own lens labels.
+4. Give each finding its **source**: the provider whose reviewers raised it, `Claude`, `Codex`, `OpenCode` or `Antigravity`, or both joined by a comma when both did. A second-reviewer finding keeps its own lens labels.
 5. Order by severity, then by path.
 
 Done when every finding has a verified location, one anchor, one severity, at least one lens label and a source, and every `input` finding is proven or among the suspicions.
