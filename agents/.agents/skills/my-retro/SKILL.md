@@ -13,7 +13,7 @@ A candidate survives only when the session shows its cost: tokens, minutes, a fa
 
 1. Call the Skill tool with `writing-for-agents` for the writing style guide.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one. Run `session-tokens <session id>`, with no argument for the current session: it prints the tokens the session, each kind of subagent and the largest subagents processed.
+2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one. Run `session-tokens <id>` on any provider. The id is the T3 thread id (`currentThreadId` from `t3_thread_list` with `limit: 1`), or a Claude, Antigravity or OpenCode session id; with none it takes `$T3CODE_THREAD_ID`, then the Claude session. It prints the tokens the session, its subagents and its `delegate_task` children processed, by kind of agent and model, and the largest children. Never sum tokens by hand: when the script fails, write its error under `## Tokens` and go on.
 
 3. Look for costs in these categories. A category with no cost in this session gives no candidate.
 
@@ -25,7 +25,9 @@ A candidate survives only when the session shows its cost: tokens, minutes, a fa
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Write the script's output under a `## Tokens` heading, then the candidates in order of cost, to the retro file the calling step names, in place of presenting them; Danny decides which to apply. Each candidate is numbered and has three lines: **Cost** (what the session lost, with its number and where the number comes from), **Cause** (the file, step or missing check behind it), **Fix** (the change and the file it lands in). With none, write `No candidates.` under `## Candidates`. With no file named, present both in chat.
+4. Check each candidate is new before you write it up. Read the candidates of the retros written since the last retro review, and the open PRs of the repo that keeps them (`gh pr list --state open --json number,title,body`). The project's `AGENTS.md` says where retros and retro reviews live; without that, take every `retro.md` under `.scratch/` newer than the newest `.scratch/retro-review-*` folder. A candidate already raised there gets one line under `## Seen again`, `- <retro path or PR #n>: <this session's cost>`, and no Cause or Fix.
+
+5. Write the script's output under a `## Tokens` heading, then the new candidates in order of cost, then `## Seen again` when a candidate was already raised, to the retro file the calling step names, in place of presenting them; Danny decides which to apply. Each candidate is numbered and has three lines: **Cost** (what the session lost, with its number and where the number comes from), **Cause** (the file, step or missing check behind it), **Fix** (the change and the file it lands in). With none, write `No candidates.` under `## Candidates`. With no file named, present both in chat.
 
 ## Reference
 

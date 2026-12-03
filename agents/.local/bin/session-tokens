@@ -1,40 +1,54 @@
 #!/usr/bin/env node
-// Prints the tokens one Claude Code session and its subagents processed, read from the session's transcript:
-// a total, one line per kind of agent and model, and the largest subagents. hub-retro puts the output in the retro file.
-// A turn's tokens are all the model read and wrote in that turn, so a total is mostly cache reads. The harness's
-// `subagent_tokens` is a smaller number: a subagent's context size at its last turn.
+// Prints the tokens one agent session and everything it launched processed: a total, one line per kind of agent and
+// model, and the largest children. my-retro puts the output in the retro file.
 //
-// Usage: session-tokens.mjs [session id]     default: $CLAUDE_CODE_SESSION_ID
+// The id may be a T3 thread id, a Claude Code session id, an Antigravity conversation id or an OpenCode session id.
+// A T3 thread counts every provider conversation it ran, and its delegate_task children, at any depth. A Claude
+// session counts its subagents; an OpenCode session counts its child sessions.
+//
+// A turn's tokens are all the model read and wrote in that turn, so a total is mostly cache reads. The harness's
+// `subagent_tokens` is a smaller number: a subagent's context size at its last turn. OpenCode stores one total per
+// session, so an OpenCode session counts as one turn, and its reasoning tokens count as output.
+//
+// Usage: session-tokens [id]     default: $T3CODE_THREAD_ID, then $CLAUDE_CODE_SESSION_ID
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
-const PROJECTS = join(homedir(), '.claude', 'projects');
+const CLAUDE_PROJECTS = join(homedir(), '.claude', 'projects');
+const T3_STATE = join(homedir(), '.t3', 'userdata', 'statev2.sqlite');
+const ANTIGRAVITY_PROVIDERS = join(homedir(), '.t3', 'userdata', 'providers', 'antigravity');
+const OPENCODE_DB = join(homedir(), '.local', 'share', 'opencode', 'opencode.db');
 const SESSION_LABEL = 'session';
+const DELEGATE_LABEL = 'delegate';
 const LARGEST_SHOWN = 3;
-const KINDS = [
-  { name: 'output', field: 'output_tokens' },
-  { name: 'cache write', field: 'cache_creation_input_tokens' },
-  { name: 'cache read', field: 'cache_read_input_tokens' },
-  { name: 'fresh input', field: 'input_tokens' },
-];
+const KINDS = ['output', 'cache write', 'cache read', 'fresh input'];
 
 function fail(message) {
   console.error(`session-tokens: ${message}`);
   process.exit(2);
 }
 
-/** The transcript of a session, whichever project folder holds it. */
-function transcriptOf(sessionId) {
-  const transcript = readdirSync(PROJECTS)
-    .map((project) => join(PROJECTS, project, `${sessionId}.jsonl`))
-    .find(existsSync);
-  return transcript ?? fail(`no transcript for session ${sessionId} under ${PROJECTS}`);
+const tokens = (counts) => Object.fromEntries(KINDS.map((kind) => [kind, counts[kind] ?? 0]));
+const addTokens = (left, right) => Object.fromEntries(KINDS.map((kind) => [kind, left[kind] + right[kind]]));
+const sumTokens = (turns) => turns.map((turn) => turn.tokens).reduce(addTokens, tokens({}));
+const totalOf = (counts) => KINDS.reduce((total, kind) => total + counts[kind], 0);
+
+/** Rows of a read-only query; an absent database gives none. */
+function query(path, sql, ...params) {
+  if (!existsSync(path)) return [];
+  const db = new DatabaseSync(path, { readOnly: true });
+  try {
+    return db.prepare(sql).all(...params);
+  } finally {
+    db.close();
+  }
 }
 
-/** A transcript's entries. The running session's last line can be half written, so a line that does not parse is left out. */
-function entriesOf(transcript) {
-  return readFileSync(transcript, 'utf8').split('\n').flatMap((line) => {
+/** A JSONL file's entries. A running session's last line can be half written, so a line that does not parse is left out. */
+function entriesOf(path) {
+  return readFileSync(path, 'utf8').split('\n').flatMap((line) => {
     try {
       return [JSON.parse(line)];
     } catch {
@@ -43,43 +57,156 @@ function entriesOf(transcript) {
   });
 }
 
+// Claude Code: a transcript per session, a transcript per subagent.
+
+function claudeTranscriptOf(sessionId) {
+  if (!existsSync(CLAUDE_PROJECTS)) return undefined;
+  return readdirSync(CLAUDE_PROJECTS)
+    .map((project) => join(CLAUDE_PROJECTS, project, `${sessionId}.jsonl`))
+    .find(existsSync);
+}
+
 /** One turn per API response. A transcript logs a response once per content block, each line repeating its usage. */
-function turnsOf(transcript) {
+function claudeTurnsOf(transcript) {
   const turns = new Map();
   for (const { type, message } of entriesOf(transcript)) {
-    if (type === 'assistant' && message?.usage) turns.set(message.id, { model: message.model, tokens: tokensOf(message.usage) });
+    if (type !== 'assistant' || !message?.usage) continue;
+    const { usage } = message;
+    turns.set(message.id, {
+      model: message.model,
+      tokens: tokens({
+        output: usage.output_tokens,
+        'cache write': usage.cache_creation_input_tokens,
+        'cache read': usage.cache_read_input_tokens,
+        'fresh input': usage.input_tokens,
+      }),
+    });
   }
   return [...turns.values()];
 }
 
-const tokensOf = (usage) => Object.fromEntries(KINDS.map(({ name, field }) => [name, usage[field] ?? 0]));
-const addTokens = (left, right) => Object.fromEntries(KINDS.map(({ name }) => [name, left[name] + right[name]]));
-const sumTokens = (turns) => turns.map((turn) => turn.tokens).reduce(addTokens, tokensOf({}));
-const totalOf = (tokens) => KINDS.reduce((total, { name }) => total + tokens[name], 0);
-
-function subagentOf(transcript) {
-  const { agentType, description } = JSON.parse(readFileSync(transcript.replace(/\.jsonl$/, '.meta.json'), 'utf8'));
-  return { label: agentType, description, turns: turnsOf(transcript) };
+function claudeSubagentsOf(transcript) {
+  const folder = join(transcript.replace(/\.jsonl$/, ''), 'subagents');
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((file) => file.endsWith('.jsonl'))
+    .map((file) => {
+      const path = join(folder, file);
+      const { agentType, description } = JSON.parse(readFileSync(path.replace(/\.jsonl$/, '.meta.json'), 'utf8'));
+      return { label: agentType, description, turns: claudeTurnsOf(path) };
+    });
 }
 
-function subagentsOf(sessionTranscript) {
-  const folder = join(sessionTranscript.replace(/\.jsonl$/, ''), 'subagents');
-  if (!existsSync(folder)) return [];
-  return readdirSync(folder).filter((file) => file.endsWith('.jsonl')).map((file) => subagentOf(join(folder, file)));
+function claudeAgents(sessionId, root) {
+  const transcript = claudeTranscriptOf(sessionId);
+  if (!transcript) return undefined;
+  return [{ ...root, turns: claudeTurnsOf(transcript) }, ...claudeSubagentsOf(transcript)];
+}
+
+// Antigravity: a transcript per conversation, one PLANNER_RESPONSE row per model call.
+
+function antigravityTranscriptOf(conversationId) {
+  if (!existsSync(ANTIGRAVITY_PROVIDERS)) return undefined;
+  return readdirSync(ANTIGRAVITY_PROVIDERS)
+    .map((home) => join(ANTIGRAVITY_PROVIDERS, home, 'antigravity-acp', 'brain', conversationId, '.system_generated', 'logs', 'transcript.jsonl'))
+    .find(existsSync);
+}
+
+function antigravityAgents(conversationId, root) {
+  const transcript = antigravityTranscriptOf(conversationId);
+  if (!transcript) return undefined;
+  const turns = entriesOf(transcript)
+    .filter((entry) => entry.type === 'PLANNER_RESPONSE')
+    .map((entry) => ({
+      model: entry.model,
+      tokens: tokens({ output: entry.output_tokens, 'cache read': entry.cache_read_tokens, 'fresh input': entry.input_tokens }),
+    }));
+  return [{ ...root, turns }];
+}
+
+// OpenCode: one row of totals per session; child sessions name their parent.
+
+const OPENCODE_COLUMNS = 'id, title, agent, model, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write';
+
+function opencodeAgentOf(row, root) {
+  const model = JSON.parse(row.model ?? '{}').id ?? 'unknown';
+  const turn = {
+    model,
+    tokens: tokens({
+      output: row.tokens_output + row.tokens_reasoning,
+      'cache write': row.tokens_cache_write,
+      'cache read': row.tokens_cache_read,
+      'fresh input': row.tokens_input,
+    }),
+  };
+  return { ...(root ?? { label: row.agent ?? 'subagent', description: row.title }), turns: [turn] };
+}
+
+function opencodeAgents(sessionId, root) {
+  const [session] = query(OPENCODE_DB, `SELECT ${OPENCODE_COLUMNS} FROM session_v2 WHERE id = ?`, sessionId);
+  if (!session) return undefined;
+  const children = (parentId) =>
+    query(OPENCODE_DB, `SELECT ${OPENCODE_COLUMNS} FROM session_v2 WHERE parent_id = ?`, parentId)
+      .flatMap((row) => [opencodeAgentOf(row), ...children(row.id)]);
+  return [opencodeAgentOf(session, root), ...children(session.id)];
+}
+
+// T3 Code: a thread runs one or more provider conversations and launches delegate_task children.
+
+const PROVIDER_AGENTS = { claudeAgent: claudeAgents, antigravity: antigravityAgents, opencode: opencodeAgents };
+
+function t3Conversations(threadId) {
+  return query(
+    T3_STATE,
+    `SELECT DISTINCT provider, json_extract(payload_json, '$.nativeThreadRef.nativeId') AS nativeId
+       FROM orchestration_v2_projection_provider_threads WHERE thread_id = ? AND nativeId IS NOT NULL`,
+    threadId,
+  );
+}
+
+function t3Children(threadId) {
+  return query(
+    T3_STATE,
+    `SELECT s.child_thread_id AS id, t.title FROM orchestration_v2_projection_subagents s
+       LEFT JOIN orchestration_v2_projection_threads t ON t.thread_id = s.child_thread_id
+      WHERE s.thread_id = ? AND s.origin = 'app_owned'`,
+    threadId,
+  );
+}
+
+function t3Agents(threadId, root, skipped) {
+  const conversations = t3Conversations(threadId);
+  if (conversations.length === 0 && root.label === SESSION_LABEL) return undefined;
+  const own = conversations.flatMap(({ provider, nativeId }) => {
+    const agents = PROVIDER_AGENTS[provider]?.(nativeId, root);
+    if (!agents) skipped.push(`${provider} ${nativeId}`);
+    return agents ?? [];
+  });
+  const children = t3Children(threadId).flatMap((child) =>
+    t3Agents(child.id, { label: DELEGATE_LABEL, description: child.title ?? child.id }, skipped) ?? [],
+  );
+  return [...own, ...children];
+}
+
+/** Every agent the id started, whichever harness it names. */
+function agentsOf(id, skipped) {
+  const root = { label: SESSION_LABEL };
+  return (
+    t3Agents(id, root, skipped) ??
+    claudeAgents(id, root) ??
+    antigravityAgents(id, root) ??
+    opencodeAgents(id, root) ??
+    fail(`no T3 thread, Claude session, Antigravity conversation or OpenCode session with id ${id}`)
+  );
 }
 
 /** Every turn that used tokens, tagged with the agent that made it. */
-function turnsOfSession(sessionTranscript) {
-  const agents = [{ label: SESSION_LABEL, turns: turnsOf(sessionTranscript) }, ...subagentsOf(sessionTranscript)];
-  return agents
-    .flatMap((agent) => agent.turns.map((turn) => ({ ...turn, agent })))
-    .filter((turn) => totalOf(turn.tokens) > 0);
-}
+const turnsOf = (agents) =>
+  agents.flatMap((agent) => agent.turns.map((turn) => ({ ...turn, agent }))).filter((turn) => totalOf(turn.tokens) > 0);
 
 /** Turns grouped under the key `keyOf` gives each, as totals sorted largest first. */
 function totalsBy(turns, keyOf) {
-  const groups = Map.groupBy(turns, keyOf);
-  return [...groups]
+  return [...Map.groupBy(turns, keyOf)]
     .map(([key, group]) => ({ key, agents: new Set(group.map((turn) => turn.agent)).size, tokens: sumTokens(group) }))
     .sort((left, right) => totalOf(right.tokens) - totalOf(left.tokens));
 }
@@ -90,28 +217,35 @@ function formatCount(count) {
   return String(count);
 }
 
-const formatKinds = (tokens) => KINDS.map(({ name }) => `${name} ${formatCount(tokens[name])}`).join(' · ');
-const formatTotal = (tokens) => formatCount(totalOf(tokens));
+const formatKinds = (counts) => KINDS.map((kind) => `${kind} ${formatCount(counts[kind])}`).join(' · ');
+const formatTotal = (counts) => formatCount(totalOf(counts));
 
 function summaryLine(turns) {
-  const tokens = sumTokens(turns);
-  return `Tokens: ${formatTotal(tokens)} processed (${formatKinds(tokens)})`;
+  const counts = sumTokens(turns);
+  return `Tokens: ${formatTotal(counts)} processed (${formatKinds(counts)})`;
 }
 
 function agentKindLines(turns) {
-  return totalsBy(turns, (turn) => `${turn.agent.label} · ${turn.model}`).map(({ key, agents, tokens }) => {
+  return totalsBy(turns, (turn) => `${turn.agent.label} · ${turn.model}`).map(({ key, agents, tokens: counts }) => {
     const count = key.startsWith(`${SESSION_LABEL} ·`) ? '' : ` × ${agents}`;
-    return `- ${key}${count}: ${formatTotal(tokens)}, output ${formatCount(tokens.output)}`;
+    return `- ${key}${count}: ${formatTotal(counts)}, output ${formatCount(counts.output)}`;
   });
 }
 
-function largestSubagentsLines(turns) {
-  const subagentTurns = turns.filter((turn) => turn.agent.label !== SESSION_LABEL);
-  const largest = totalsBy(subagentTurns, (turn) => turn.agent).slice(0, LARGEST_SHOWN);
+function largestChildrenLines(turns) {
+  const childTurns = turns.filter((turn) => turn.agent.label !== SESSION_LABEL);
+  const largest = totalsBy(childTurns, (turn) => turn.agent).slice(0, LARGEST_SHOWN);
   if (largest.length === 0) return [];
-  return [`Largest subagents: ${largest.map(({ key, tokens }) => `${key.description} ${formatTotal(tokens)}`).join(' · ')}`];
+  return [`Largest children: ${largest.map(({ key, tokens: counts }) => `${key.description} ${formatTotal(counts)}`).join(' · ')}`];
 }
 
-const sessionId = process.argv[2] ?? process.env.CLAUDE_CODE_SESSION_ID ?? fail('no session id: pass one, or run inside a Claude Code session');
-const turns = turnsOfSession(transcriptOf(sessionId));
-console.log([summaryLine(turns), ...agentKindLines(turns), ...largestSubagentsLines(turns)].join('\n'));
+const skippedLines = (skipped) => (skipped.length === 0 ? [] : [`Not counted (no reader for these): ${skipped.join(', ')}`]);
+
+const id =
+  process.argv[2] ??
+  process.env.T3CODE_THREAD_ID ??
+  process.env.CLAUDE_CODE_SESSION_ID ??
+  fail('no id: pass a T3 thread id (currentThreadId from t3_thread_list), a Claude, Antigravity or OpenCode session id');
+const skipped = [];
+const turns = turnsOf(agentsOf(id, skipped));
+console.log([summaryLine(turns), ...agentKindLines(turns), ...largestChildrenLines(turns), ...skippedLines(skipped)].join('\n'));
