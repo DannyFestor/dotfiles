@@ -1,1 +1,0 @@
-../../../.agents/skills/lenses/harness/opencode/agents/lens-standard.md

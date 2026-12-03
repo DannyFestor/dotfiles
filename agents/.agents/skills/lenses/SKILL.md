@@ -26,6 +26,7 @@ Every subagent reads this file instead of re-deriving it. Fill every heading:
 - **Commits**: the log output.
 - **Files**: the numstat output, then the untracked files.
 - **Spec**: the ticket fetched as the repo's issue-tracker doc says ("fetch the relevant ticket"), plus any spec path or URL given as an argument. Write the paths or the fetched text. Without a tracker doc, write `none` and tell the user to run `/setup-matt-pocock-skills`.
+- **Test results**: test runs already recorded for HEAD, each with its path or link and its result: the PR's checks (`gh pr checks --json name,state,link` when the branch has a PR), and any checks, test or sign-off log among the spec inputs. A log counts when it names HEAD's commit or was written after HEAD's commit time. Write `none` when nothing is recorded; never run a test to fill this heading.
 - **Transcripts**: the harness's transcript location for this repo (see `lenses/troubles.md`), or `none`.
 
 ## 4. Choose lenses and tiers
@@ -37,9 +38,7 @@ Every subagent reads this file instead of re-deriving it. Fill every heading:
 | `spec-divergence`, `review-questions`, `troubles`, `horizons` | deep |
 | `ask` (one per `--ask`) | standard |
 
-**Which lenses run:** below 1,000 changed lines (the numstat's added plus deleted lines), the **small set**: `spec-divergence`, `test-map`, `review-questions`, `horizons`. From 1,000 lines, every lens in the table. `--lens a,b` replaces either set, and each `--ask` adds an `ask` lens. Record the set and the line count in the index.
-
-Move a light or standard lens one tier up when the numstat exceeds 2,000 changed lines or the spec exceeds 300 lines, and record the move in the index. A deep lens stays deep.
+**Which lenses run:** `shape`, `explain`, `spec-divergence` and `review-questions`, at every diff size. Every other lens runs only when `--lens a,b` adds it to the set, and each `--ask` adds an `ask` lens. Record the set in the index.
 
 A tier names a subagent: `lens-light`, `lens-standard`, `lens-deep` (see `INSTALL.md`). Every dispatch passes `model` and `effort` for its tier from the lens rows of `~/.agents/procedures/model-routing.md`, in your provider's column, so a lens never inherits the session's model. When the harness has no such subagent, use its default subagent with the same model and effort, and record `default agent` in the index.
 

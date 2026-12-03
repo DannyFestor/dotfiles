@@ -16,14 +16,7 @@ The agent files deny `Edit`; the contract keeps `Write` to the one output page.
 
 ## OpenCode
 
-```bash
-mkdir -p ~/.config/opencode/agents
-for t in light standard deep; do
-  ln -s ~/.agents/skills/lenses/harness/opencode/agents/lens-$t.md ~/.config/opencode/agents/lens-$t.md
-done
-```
-
-OpenCode's `edit` permission covers file creation too, so the agent files leave it on and the contract alone keeps writes to the one page. OpenCode subagents never inherit the conversation, so `troubles` always runs on `lens-deep` there.
+Nothing to install. OpenCode has no `lens-*` agents, so every tier, `troubles` included, runs on its default subagent, `general`, and the contract alone keeps writes to the one page.
 
 ## Change the models
 
