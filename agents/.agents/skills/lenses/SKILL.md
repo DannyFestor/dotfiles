@@ -40,7 +40,7 @@ Every subagent reads this file instead of re-deriving it. Fill every heading:
 
 **Which lenses run:** `shape`, `explain` and `spec-divergence`, at every diff size. Every other lens runs only when `--lens a,b` adds it to the set, and each `--ask` adds an `ask` lens. Record the set in the index.
 
-A tier names a subagent: `lens-light`, `lens-standard`, `lens-deep` (see `INSTALL.md`). Every dispatch passes `model` and `effort` for its tier from the lens rows of `~/.agents/procedures/model-routing.md`, in your provider's column, so a lens never inherits the session's model. When the harness has no such subagent, use its default subagent with the same model and effort, and record `default agent` in the index.
+A tier names a subagent: `lens-light`, `lens-standard`, `lens-deep` (see `INSTALL.md`). Every dispatch passes `model` and `effort` for its tier as `route lens-<tier>` prints them, so a lens never inherits the session's model. When the harness has no such subagent, use its default subagent with the same model and effort, and record `default agent` in the index.
 
 `troubles` runs as a **fork** when this session implemented the branch and the harness can fork; the fork reads the same files as any lens. Otherwise it runs on `lens-deep`.
 

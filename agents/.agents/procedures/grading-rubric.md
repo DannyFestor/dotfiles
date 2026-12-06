@@ -1,6 +1,6 @@
 # Grading rubric
 
-The grader is a fresh judge (the judge row of `model-routing.md`). It reads the round's inputs (the spec, the ticket, the diff, the checks output, the code-review report, and the previous round's grade file) and writes the round's grade file: a list of checkable claims, each pass or fail with evidence; there are no scores. A second fresh judge then reads every failing claim again ("Second read"), and only a claim both judges fail goes to the fixer.
+The grader is a fresh judge (`route judge`). It reads the round's inputs (the spec, the ticket, the diff, the checks output, the code-review report, and the previous round's grade file) and writes the round's grade file: a list of checkable claims, each pass or fail with evidence; there are no scores. A second fresh judge then reads every failing claim again ("Second read"), and only a claim both judges fail goes to the fixer.
 
 A project's own `docs/agents/grading-rubric.md` adds its inputs and overrides; where it differs from this file, it wins.
 
@@ -43,7 +43,7 @@ When the judge decides a contested question (two readings of a rule, whether two
 
 ## Second read
 
-When the grade file has failing claims, a second fresh judge (the second reader row) gets each failing claim's name and location, without the first judge's reasoning, and the same inputs. It decides each one, pass or fail with its own evidence, and writes those verdicts before it reads the first judge's findings. Then it settles the grade file: a claim both judges fail stays; a claim it passes moves to `## Rulings` as "second read: does not hold", with its evidence, and leaves the findings. It rewrites the verdict line with the count that is left.
+When the grade file has failing claims, a second fresh judge (`route second-reader`) gets each failing claim's name and location, without the first judge's reasoning, and the same inputs. It decides each one, pass or fail with its own evidence, and writes those verdicts before it reads the first judge's findings. Then it settles the grade file: a claim both judges fail stays; a claim it passes moves to `## Rulings` as "second read: does not hold", with its evidence, and leaves the findings. It rewrites the verdict line with the count that is left.
 
 ## Pass
 

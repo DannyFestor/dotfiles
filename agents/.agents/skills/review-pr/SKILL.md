@@ -28,13 +28,13 @@ Only the findings worth posting are wanted: `blocker` or `major`, and `sure`. A 
 3. **300 lines or fewer**: review the diff yourself in one pass, with the checklists of all three reviewers below. Start no subagents.
 4. **More than 300 lines**: the review carries the opinions of two providers. First start the second reviewer as `~/.agents/review-pr-lenses/review.md` step 2 says, with this worktree, `<out>`, the spec of 3.1 and the report bar "Report only `blocker` or `major` findings you are `sure` of." Then dispatch the three reviewers below as `general-purpose` subagents, in one message, in the foreground. Each prompt carries the worktree path, the diff command, the commit list, the spec, the PR body, its checklist paths, and: "Read `~/.agents/review-pr-lenses/contract.md`, then review the diff against your checklists. Report only `blocker` or `major` findings you are `sure` of, each `input` finding with its Proof (contract.md), in under 300 words. With none, answer 'No findings.'" When they return before the second reviewer, end your turn: its completion wake brings its report.
 
-Each reviewer's model and effort come from the review-tier table of `~/.agents/procedures/model-routing.md`, in your provider's column.
+Each reviewer's model and effort come from `route <tier>`, with the tier in the table below.
 
 | Reviewer | Checklists | Tier |
 |---|---|---|
-| Correctness | `logic.md`, `security.md`, `performance.md` | deep; correctness and spec reviewers |
-| Spec | the spec; `erd.md` when an ERD is given; `docs.md` point 1, for the repo's docs and the PR body; `test-gaps.md` | deep; correctness and spec reviewers |
-| Design | the repo's documented standards (its `AGENTS.md` or `CLAUDE.md` and the documents they name), `design.md`, `consistency.md` | design reviewer |
+| Correctness | `logic.md`, `security.md`, `performance.md` | `deep` |
+| Spec | the spec; `erd.md` when an ERD is given; `docs.md` point 1, for the repo's docs and the PR body; `test-gaps.md` | `deep` |
+| Design | the repo's documented standards (its `AGENTS.md` or `CLAUDE.md` and the documents they name), `design.md`, `consistency.md` | `design-reviewer` |
 
 5. **Verify**: first write your own findings as they stand, the single pass's or the three reviewers' reports as they returned, to `<out>/<your provider>-review.md`. The second reviewer has written `<out>/<its provider>-review.md` and `-checks.txt`. Treat its findings as one more reviewer's. Open each finding's `path:line`. Correct a line that moved; drop a finding whose snippet is gone, or whose evidence does not hold on a re-read, or that is not `sure` and `blocker` or `major` after it. Run every Proof as `review.md` step 3.2 says; an `input` finding no run proves is not posted and goes under `## Suspicions` in `review.md`. Merge findings at the same site into one, with every reviewer's label and the higher severity. When reviewers disagree on the cause or the fix, keep each view with its label. Give each finding its source as `review.md` step 3 says: `Claude`, `Codex`, or both.
 

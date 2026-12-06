@@ -13,7 +13,7 @@ Run `git diff <base>...HEAD` and `git log <base>..HEAD --oneline`. An empty diff
 
 ## 2. Start the second reviewer, then dispatch the lenses
 
-Every review carries the opinions of two providers: the lenses run on your session's provider, and one **second reviewer** runs on the other. Take its provider, model and effort from the second-reviewer line of `~/.agents/procedures/model-routing.md`.
+Every review carries the opinions of two providers: the lenses run on your session's provider, and one **second reviewer** runs on the other. Take its provider, model and effort from `route second-reviewer`.
 
 Files in `<out>` carry the provider that wrote them: `<provider>-review.md` and `<provider>-checks.txt`, with `<provider>` one of `claude`, `codex`, `opencode`, `antigravity`.
 
@@ -45,7 +45,7 @@ Then load the `code-review` skill with the **Standards point** and run its steps
 
 In the same message as the Standards and Spec sub-agents, dispatch one sub-agent per lens in the table whose **Runs** condition holds, all in the foreground: the merge needs every report, so the message returning is the wait. Each lens prompt carries the repo path, the diff command, the commit list, the spec paths `code-review` found, and: "Read `<this folder>/contract.md`, `<this folder>/lenses/<lens>.md` and the spec, then review the diff." The ERD lens prompt also carries the ERD path.
 
-Each lens's tier picks its model and effort from the review-tier table of `~/.agents/procedures/model-routing.md`, in your provider's column; dispatch it as `general-purpose` (on Claude), never as `Explore` or `Plan`, which load no `CLAUDE.md`. The second reviewer holds one of the fan-out slots there. When the runtime refuses a dispatch for capacity, queue that lens and dispatch it on its tier as running sub-agents finish.
+Each lens's model and effort come from `route <tier>`, with the tier in the table below; dispatch it as `general-purpose` (on Claude), never as `Explore` or `Plan`, which load no `CLAUDE.md`. The second reviewer holds one of the fan-out slots there. When the runtime refuses a dispatch for capacity, queue that lens and dispatch it on its tier as running sub-agents finish.
 
 | Lens | Tier | Runs |
 |---|---|---|

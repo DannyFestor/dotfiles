@@ -1,0 +1,113 @@
+{
+  "providers": {
+    "claudeAgent": {
+      "driverKind": "claudeAgent",
+      "effortKey": "effort",
+      "agentAliases": {
+        "claude-haiku-5-5": "haiku",
+        "claude-sonnet-5-5": "sonnet",
+        "claude-opus-5-5": "opus"
+      }
+    },
+    "codex": { "driverKind": "codex", "effortKey": "reasoningEffort" },
+    "opencode": { "driverKind": "opencode", "effortKey": "variant" },
+    "antigravity": { "driverKind": "antigravity", "effortKey": "thought_level" }
+  },
+  "roles": {
+    "scout": {
+      "claudeAgent": ["claude-haiku-5-5", "low"],
+      "codex": ["gpt-6.1-terra", "low"],
+      "opencode": ["opencode-go/deepseek-v4.1-flash", "low"],
+      "antigravity": ["gemini-4-hydrogen", "low"]
+    },
+    "mechanic": {
+      "claudeAgent": ["claude-haiku-5-5", "medium"],
+      "codex": ["gpt-6.1-terra", "medium"],
+      "opencode": ["opencode-go/deepseek-v4.1-flash", "low"],
+      "antigravity": ["gemini-4-hydrogen", "medium"]
+    },
+    "editor": {
+      "claudeAgent": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6.2-sol", "medium"],
+      "opencode": ["opencode-go/glm-5.3-flash", "high"],
+      "antigravity": ["gemini-4-hydrogen", "medium"]
+    },
+    "builder": {
+      "claudeAgent": ["claude-sonnet-5-5", "high"],
+      "codex": ["gpt-6.2-sol", "high"],
+      "opencode": ["opencode-go/deepseek-v4.1-flash", "high"],
+      "antigravity": ["gemini-pro-orchestrator-neon", null]
+    },
+    "ticket": {
+      "claudeAgent": ["claude-sonnet-5-5", "high"],
+      "codex": ["gpt-6.2-sol", "high"],
+      "opencode": ["opencode-go/deepseek-v4.1-flash", "high"],
+      "antigravity": ["gemini-pro-orchestrator-neon", null]
+    },
+    "conductor": {
+      "claudeAgent": ["claude-sonnet-5-5", "high"],
+      "codex": ["gpt-6.2-sol", "high"],
+      "opencode": ["opencode-go/glm-5.3", "high"],
+      "antigravity": ["gemini-pro-orchestrator-neon", null]
+    },
+    "planner": {
+      "claudeAgent": ["claude-opus-5-5", "high"],
+      "codex": ["gpt-6.2-astra", "high"],
+      "opencode": ["opencode-go/kimi-k3.1-pro", "high"],
+      "antigravity": ["gemini-4-neon", "high"]
+    },
+    "author": {
+      "claudeAgent": ["claude-opus-5-5", "high"],
+      "codex": ["gpt-6.2-astra", "high"],
+      "opencode": ["opencode-go/glm-5.3", "high"],
+      "antigravity": ["gemini-4-neon", "high"]
+    },
+    "judge": {
+      "claudeAgent": ["claude-opus-5-5", "high"],
+      "codex": ["gpt-6.2-sol", "high"],
+      "opencode": ["opencode-go/glm-5.3", "high"],
+      "antigravity": ["gemini-4-neon", "high"]
+    },
+    "second-reader": {
+      "claudeAgent": ["claude-opus-5-5", "high"],
+      "codex": ["gpt-6.2-astra", "high"],
+      "opencode": ["opencode-go/kimi-k3.1-pro", "high"],
+      "antigravity": ["gemini-4-carbon", "high"]
+    },
+    "deep": {
+      "claudeAgent": ["claude-opus-5-5", "high"],
+      "codex": ["gpt-6.2-sol", "high"],
+      "opencode": ["opencode-go/glm-5.3", "high"],
+      "antigravity": ["gemini-4-neon", "high"]
+    },
+    "design-reviewer": {
+      "claudeAgent": ["claude-sonnet-5-5", "high"],
+      "codex": ["gpt-6.2-sol", "high"],
+      "opencode": ["opencode-go/glm-5.3", "high"],
+      "antigravity": ["gemini-4-neon", "high"]
+    },
+    "standard": {
+      "claudeAgent": ["claude-sonnet-5-5", "medium"],
+      "codex": ["gpt-6.2-sol", "medium"],
+      "opencode": ["opencode-go/glm-5.3-flash", "high"],
+      "antigravity": ["gemini-4-hydrogen", "high"]
+    },
+    "fast": {
+      "claudeAgent": ["claude-haiku-5-5", "low"],
+      "codex": ["gpt-6.1-terra", "low"],
+      "opencode": ["opencode-go/deepseek-v4.1-flash", "low"],
+      "antigravity": ["gemini-4-hydrogen", "low"]
+    }
+  },
+  "aliases": {
+    "lens-light": "fast",
+    "lens-standard": "standard",
+    "lens-deep": "design-reviewer"
+  },
+  "secondReviewer": {
+    "claudeAgent": ["codex", "gpt-6.2-sol", "high"],
+    "codex": ["claudeAgent", "claude-opus-5-5", "high"],
+    "antigravity": ["opencode", "opencode-go/glm-5.3", "high"],
+    "opencode": ["antigravity", "gemini-4-neon", "high"]
+  }
+}

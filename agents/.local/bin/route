@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly ROUTES="$HOME/.agents/procedures/model-routing.json"
+readonly USAGE="Usage: route <role> [--provider <instance>]
+
+Roles:     scout mechanic editor builder ticket conductor planner author judge second-reader
+Tiers:     deep design-reviewer standard fast lens-light lens-standard lens-deep
+Reviewer:  second-reviewer (the launch on the other provider, from the session's provider)
+Providers: claudeAgent codex opencode antigravity
+           Default: this T3 thread's own provider. OpenCode sets no T3CODE_THREAD_ID, so pass it there.
+Which provider a launch takes (inherit, billing side, quota) is in ~/.agents/procedures/model-routing.md."
+
+fail() {
+  echo "route: $1" >&2
+  exit 2
+}
+
+session_provider() {
+  [[ -n "${T3CODE_THREAD_ID:-}" ]] || fail "no T3CODE_THREAD_ID in this session; pass --provider <instance>"
+
+  "${T3CODE_CLI_PATH:-t3}" thread show "$T3CODE_THREAD_ID" --json | jq -r '.thread.providerInstanceId'
+}
+
+known_provider() {
+  jq -e --arg provider "$1" '.providers | has($provider)' "$ROUTES" > /dev/null
+}
+
+canonical_role() {
+  jq -r --arg role "$1" '.aliases[$role] // $role' "$ROUTES"
+}
+
+role_cell() {
+  local provider="$1"
+  local role="$2"
+
+  jq -r --arg provider "$provider" --arg role "$role" \
+    '.roles[$role][$provider] // empty | [$provider, .[0], (.[1] // "")] | @tsv' "$ROUTES"
+}
+
+second_reviewer_cell() {
+  jq -r --arg provider "$1" '.secondReviewer[$provider] // empty | [.[0], .[1], .[2]] | @tsv' "$ROUTES"
+}
+
+print_launch() {
+  local label="$1"
+  local provider="$2"
+  local model="$3"
+  local effort="$4"
+
+  jq -r -n --slurpfile routes "$ROUTES" --arg label "$label" --arg provider "$provider" --arg model "$model" --arg effort "$effort" '
+    $routes[0].providers[$provider] as $spec
+    | (if $effort == "" then {} else {($spec.effortKey): $effort} end) as $options
+    | ({instanceId: $provider, model: $model} + (if $options == {} then {} else {options: $options} end)) as $selection
+    | {providerInstanceId: $provider, driverKind: $spec.driverKind, model: $model, options: $options} as $target
+    | (($spec.agentAliases // {})[$model] // $model) as $subagentModel
+    | (if $effort == "" then "no effort option" else "\($spec.effortKey) \($effort)" end) as $effortText
+    | "\($label) on \($provider): \($model), \($effortText)",
+      "t3_thread_launch modelSelection: \($selection | tojson)",
+      "delegate_task target: \($target | tojson)",
+      "subagent: model \($subagentModel), \($effortText)"'
+}
+
+route_role() {
+  local role="$1"
+  local provider="$2"
+  local cell
+
+  cell="$(role_cell "$provider" "$(canonical_role "$role")")"
+  [[ -n "$cell" ]] || fail "unknown role '$role'; run route --help"
+
+  IFS=$'\t' read -r provider model effort <<< "$cell"
+  print_launch "$role" "$provider" "$model" "$effort"
+}
+
+route_second_reviewer() {
+  local session="$1"
+  local cell
+
+  cell="$(second_reviewer_cell "$session")"
+  [[ -n "$cell" ]] || fail "no second reviewer for '$session'"
+
+  IFS=$'\t' read -r provider model effort <<< "$cell"
+  print_launch "second-reviewer" "$provider" "$model" "$effort"
+}
+
+main() {
+  local role=""
+  local provider=""
+
+  while (($# > 0)); do
+    case "$1" in
+      -h | --help) echo "$USAGE"; exit 0 ;;
+      --provider) provider="${2:?--provider needs an instance}"; shift 2 ;;
+      -*) fail "unknown flag '$1'; run route --help" ;;
+      *) role="$1"; shift ;;
+    esac
+  done
+
+  [[ -n "$role" ]] || fail "missing role; run route --help"
+  [[ -n "$provider" ]] || provider="$(session_provider)"
+  known_provider "$provider" || fail "unknown provider '$provider'; one of: claudeAgent codex opencode antigravity"
+
+  if [[ "$role" == "second-reviewer" ]]; then
+    route_second_reviewer "$provider"
+  else
+    route_role "$role" "$provider"
+  fi
+}
+
+main "$@"
