@@ -1,0 +1,7 @@
+{
+    "require": {
+        "laravel/valet": "^4.12",
+        "laravel/installer": "^5.28",
+        "api-platform/installer": "^10.0"
+    }
+}

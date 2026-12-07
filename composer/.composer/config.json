@@ -1,0 +1,13 @@
+{
+  "config": {
+    "sort-packages": true,
+    "audit": {
+      "block-insecure": true
+    },
+    "policy": {
+      "cooldown": {
+        "period": "3 days"
+      }
+    }
+  }
+}
