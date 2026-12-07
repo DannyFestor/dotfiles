@@ -1,28 +1,42 @@
-# Das ist Gits benutzerspezifische Konfigurationsdatei.
 [user]
-# Bitte passen Sie die folgenden Zeilen an und kommentieren Sie diese aus:
 	name = Danny Festor
 	email = danny.festor@gmail.com
+
 [init]
 	defaultBranch = main
+
 [core]
-	excludesFile = /Users/dannyfestor/.gitignore_global
+	excludesFile = ~/.config/git/.gitignore_global
 	autocrlf = input
-	pager = diff-so-fancy | less --tabs=4 -RF
-[difftool "sourcetree"]
-	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-	path = 
-[mergetool "sourcetree"]
-	cmd = /Applications/Sourcetree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
-	trustExitCode = true
+	pager = delta
+	# Fallback to diff-so-fancy if you prefer it over delta:
+	# pager = diff-so-fancy | less --tabs=4 -RF
+
+[interactive]
+	diffFilter = delta --color-only
+	# diffFilter = diff-so-fancy --patch
+
+[delta]
+	navigate = true
+	line-numbers = true
+	side-by-side = false
+	syntax-theme = Catppuccin Macchiato
+
+[merge]
+	conflictstyle = zdiff3
+
+[diff]
+	colorMoved = default
+
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+
 [url "ssh://git@github.com/"]
-	insteadOf = https://github.com/
-[interactive]
-	diffFilter = diff-so-fancy --patch
-[safe]
-	directory = /app
+	pushInsteadOf = https://github.com/
+
+# Dynamic dark/light overrides written by `theme-toggle`
+[include]
+	path = ~/.config/git/theme.gitconfig

@@ -1,11 +1,11 @@
-# config
-browser "open '/Applications/Zen Browser.app' %u"
+# Open links in the OS default browser (macOS `open`, Linux `xdg-open`)
+browser "sh -c 'command -v open >/dev/null && open \"$1\" || xdg-open \"$1\"' -- %u"
 
-# vim style navigation
+# Vim-style navigation
 bind k everywhere up
 bind j everywhere down
 bind <C-d> everywhere pagedown
 bind <C-u> everywhere pageup
 
-# color scheme
+# Color scheme
 include ~/.newsboat/dark
