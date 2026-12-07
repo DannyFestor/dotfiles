@@ -1,0 +1,11 @@
+# Sheldon Zsh plugin configuration
+# Docs: https://sheldon.cli.rs/
+
+shell = "zsh"
+
+[plugins.zsh-autosuggestions]
+github = "zsh-users/zsh-autosuggestions"
+
+# Must be loaded last
+[plugins.zsh-syntax-highlighting]
+github = "zsh-users/zsh-syntax-highlighting"

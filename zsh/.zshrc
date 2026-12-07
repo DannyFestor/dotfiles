@@ -1,66 +1,57 @@
-# Initialize Zsh native completion system
-autoload -Uz compinit && compinit
 zmodload zsh/datetime
-# Znap zsh plugin manager
-# Download Znap, if it's not there yet.
-[[ -r ~/.zsh/znap/znap.zsh ]] ||
-    git clone --depth 1 -- \
-        https://github.com/marlonrichert/zsh-snap.git ~/.zsh/znap
-source ~/.zsh/znap/znap.zsh  # Start Znap
-# Load the Autocomplete plugins
-znap source zsh-users/zsh-syntax-highlighting
-znap source zsh-users/zsh-autosuggestions
-# znap source marlonrichert/zsh-autocomplete
+zmodload -F zsh/stat b:zstat
 
-export SAVEHIST=32768 # Number of history entries to save
-setopt HIST_EXPIRE_DUPS_FIRST # Expire duplicates first
-setopt HIST_IGNORE_DUPS # Do not store duplicate commands
-setopt HIST_IGNORE_SPACE # Do not store commands starting with a space
-setopt HIST_SAVE_NO_DUPS # Do not save duplicate commands to the history file
+# Initialize Zsh completion system (cached — rebuilds once per 24h)
+autoload -Uz compinit
+_zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
+if [[ ! -f "$_zcompdump" ]] || (( EPOCHSECONDS - $(zstat +mtime "$_zcompdump") > 86400 )); then
+  compinit
+else
+  compinit -C
+fi
+unset _zcompdump
 
+# History
+export SAVEHIST=32768
+setopt HIST_EXPIRE_DUPS_FIRST
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
+setopt HIST_SAVE_NO_DUPS
+
+# Modular configs
 [ -f "$HOME/.config/zsh/aliases.zsh" ] && source "$HOME/.config/zsh/aliases.zsh"
 [ -f "$HOME/.config/zsh/services.zsh" ] && source "$HOME/.config/zsh/services.zsh"
 [ -f "$HOME/.config/zsh/languages.zsh" ] && source "$HOME/.config/zsh/languages.zsh"
-
+[ -f "$HOME/.config/zsh/secrets.zsh" ] && source "$HOME/.config/zsh/secrets.zsh"
+[ -f "$HOME/.config/theme/current.sh" ] && source "$HOME/.config/theme/current.sh"
 
 # PATH
-## Global Composer 
-export PATH="$HOME/.composer/vendor/bin:$PATH" 
-## Added by Toolbox App 
-export PATH="$PATH:/Users/danny/Library/Application Support/JetBrains/Toolbox/scripts" 
-## PHPMonitor
-export PATH=$HOME/bin:~/.config/phpmon/bin:$PATH
-## NPM global NPM packages - must be edited in ~/.npmrc
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.composer/vendor/bin:$PATH"
 export PATH="$HOME/.local/share/npm/bin:$PATH"
-## bun
-export PATH="$BUN_INSTALL/bin:$PATH"
-## pnpm
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
+[ -d "$HOME/bin" ] && export PATH="$HOME/bin:$PATH"
+[ -d "$HOME/.config/phpmon/bin" ] && export PATH="$HOME/.config/phpmon/bin:$PATH"
+[ -d "$HOME/Library/Application Support/JetBrains/Toolbox/scripts" ] && export PATH="$PATH:$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+[ -d "$HOME/.opencode/bin" ] && export PATH="$HOME/.opencode/bin:$PATH"
+[ -n "${BUN_INSTALL:-}" ] && [ -d "$BUN_INSTALL/bin" ] && export PATH="$BUN_INSTALL/bin:$PATH"
+if [ -n "${PNPM_HOME:-}" ]; then
+  case ":$PATH:" in
+    *":$PNPM_HOME:"*) ;;
+    *) export PATH="$PNPM_HOME:$PATH" ;;
+  esac
+fi
 
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/Users/danny/.gcloud/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/danny/.gcloud/google-cloud-sdk/path.zsh.inc'; fi
+# Google Cloud SDK
+[ -f "$HOME/.gcloud/google-cloud-sdk/path.zsh.inc" ] && source "$HOME/.gcloud/google-cloud-sdk/path.zsh.inc"
+[ -f "$HOME/.gcloud/google-cloud-sdk/completion.zsh.inc" ] && source "$HOME/.gcloud/google-cloud-sdk/completion.zsh.inc"
 
-# The next line enables shell command completion for gcloud.
-if [ -f '/Users/danny/.gcloud/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/danny/.gcloud/google-cloud-sdk/completion.zsh.inc'; fi
-
-# bun completions
-[ -s "/Users/danny/.bun/_bun" ] && source "/Users/danny/.bun/_bun"
-
-
-# opencode
-export PATH=/Users/danny/.opencode/bin:$PATH
-
-
-# Added by Antigravity CLI installer
-export PATH="/Users/danny/.local/bin:$PATH"
+# Bun completions
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # Vite+ bin (https://viteplus.dev)
-. "/Users/danny/.vite-plus/env"
+[ -f "$HOME/.vite-plus/env" ] && . "$HOME/.vite-plus/env"
 
-
-# Vite+ bin (https://viteplus.dev)
-. "/Users/danny/git/go-html-template/.vite-plus/env"
-
+# Zsh plugins via Sheldon (loaded last so zsh-syntax-highlighting wraps widgets cleanly)
+if command -v sheldon >/dev/null 2>&1; then
+  eval "$(sheldon source)"
+fi

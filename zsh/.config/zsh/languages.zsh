@@ -6,8 +6,7 @@ export PATH="$GOPATH/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 
 # Flutter
-export PATH="$HOME/.flutter/flutter/bin:$PATH"
+[ -d "$HOME/.flutter/flutter/bin" ] && export PATH="$HOME/.flutter/flutter/bin:$PATH"
 
-# Ruby
-export PATH="/opt/homebrew/lib/ruby/gems/4.0.0/bin:$PATH"
-
+# Ruby (Homebrew on macOS)
+[ -d /opt/homebrew/lib/ruby/gems/4.0.0/bin ] && export PATH="/opt/homebrew/lib/ruby/gems/4.0.0/bin:$PATH"
