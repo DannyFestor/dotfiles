@@ -1,2 +1,33 @@
+# OS & editor junk
 .DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Backups & caches
+*.bak
+*.old
+*.zwc
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 __pycache__/
+*.pyc
+
+# Local secrets & environment
+.env
+.env.*
+!.env.example
+zsh/.config/zsh/secrets.zsh
+composer/.composer/auth.json
+gh/.config/gh/hosts.yml
+
+# Tool state & logs
+.serena/
+.superpowers/
+*.log
+*.sock
+git/.config/git/theme.gitconfig
+tmux/.config/tmux/theme.conf
