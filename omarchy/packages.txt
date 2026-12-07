@@ -1,0 +1,66 @@
+# Arch / Omarchy package list
+# Install with: ./install --packages
+
+# Core dotfiles & shell
+atuin
+starship
+stow
+zoxide
+zsh
+
+# Modern CLI essentials
+bat
+btop
+duf
+dust
+eza
+fastfetch
+fd
+fzf
+glow
+hyperfine
+jq
+just
+ripgrep
+tealdeer
+tokei
+watchexec
+xh
+yazi
+yq
+
+# Git & GitHub
+git
+git-delta
+github-cli
+lazygit
+
+# Terminal & multiplexers
+foot
+ghostty
+tmux
+wl-clipboard
+
+# Editors & runtimes
+mise
+neovim
+pnpm
+uv
+zed
+
+# Containers & utilities
+aria2
+exiftool
+ffmpeg
+imagemagick
+lazydocker
+newsboat
+poppler
+syncthing
+wget
+yt-dlp
+
+[aur]
+fx-bin
+sesh-bin
+sheldon
