@@ -1,18 +1,14 @@
 {
-    /**
-    * Better Defaults
-    **/
     "editor.copyWithSyntaxHighlighting": false,
     "diffEditor.ignoreTrimWhitespace": false,
     "editor.emptySelectionClipboard": false,
     "workbench.editor.enablePreview": false,
     "window.newWindowDimensions": "inherit",
-    // "editor.multiCursorModifier": "ctrlCmd",
     "files.trimTrailingWhitespace": true,
     "diffEditor.renderSideBySide": false,
-    // "editor.snippetSuggestions": "top",
+    "editor.snippetSuggestions": "top",
     "editor.detectIndentation": false,
-    "window.nativeFullScreen": true,
+    "window.nativeFullScreen": false,
     "files.insertFinalNewline": true,
     "files.trimFinalNewlines": true,
     "workbench.sideBar.location": "right",
@@ -20,13 +16,13 @@
     "editor.guides.indentation": false,
     "editor.minimap.enabled": false,
     "editor.lineNumbers": "relative",
+    "breadcrumbs.enabled": false,
     "scm.diffDecorations": "none",
-    "editor.hover.enabled": true,
+    "editor.hover.enabled": "on",
     "editor.matchBrackets": "near",
     "workbench.tips.enabled": false,
     "editor.colorDecorators": true,
     "git.decorations.enabled": true,
-    "workbench.startupEditor": "welcomePage",
     "editor.lightbulb.enabled": "off",
     "editor.selectionHighlight": true,
     "editor.overviewRulerBorder": false,
@@ -41,23 +37,18 @@
     "workbench.editor.enablePreviewFromQuickOpen": false,
     "editor.gotoLocation.multipleImplementations": "goto",
     "editor.gotoLocation.multipleTypeDefinitions": "goto",
+    "workbench.colorTheme": "Catppuccin Mocha",
     "editor.fontFamily": "'JetBrainsMono Nerd Font', Menlo, Monaco, 'Courier New', monospace",
-    "editor.fontSize": 18, // "editor.fontSize": 15,
+    "editor.fontSize": 18,
     "editor.fontLigatures": true,
-    "editor.lineHeight": 40, // "editor.lineHeight": 45,
+    "editor.lineHeight": 40,
     "editor.suggestFontSize": 15,
     "editor.suggestLineHeight": 28,
     "terminal.integrated.fontSize": 18,
     "terminal.integrated.lineHeight": 1.7,
-
-    /**
-    * Find
-    **/
     "search.useIgnoreFiles": false,
     "search.exclude": {
-        // Hide everything in /vendor, except the "laravel" and "livewire" folder.
         "**/vendor/{[^l],?[^ai]}*": true,
-        // Hide everything in /public, except "index.php"
         "**/public/{[^i],?[^n]}*": true,
         "**/node_modules": true,
         "**/dist": true,
@@ -67,54 +58,38 @@
         "storage": true,
         ".phpunit.result.cache": true
     },
-
-    /**
-    * Vim Mode
-    **/
-    "vim.easymotion": true,
     "vim.incsearch": true,
     "vim.useSystemClipboard": true,
     "vim.useCtrlKeys": true,
     "vim.hlsearch": true,
-    // "vim.insertModeKeyBindings": [
-    //     {
-    //         "before": ["j", "j"],
-    //         "after": ["<Esc>"]
-    //     }
-    // ],
     "vim.normalModeKeyBindingsNonRecursive": [
-        // {
-        //     "before": ["<leader>", "d"],
-        //     "after": ["d", "d"]
-        // },
         {
-            "before": ["<esc>"],
-            "commands": [":nohl"]
-        },
-        // {
-        //     "before": ["K"],
-        //     "commands": ["lineBreakInsert"],
-        //     "silent": true
-        // }
+            "before": [
+                "<esc>"
+            ],
+            "commands": [
+                ":nohl"
+            ]
+        }
     ],
     "vim.leader": "<space>",
     "vim.handleKeys": {
         "<C-a>": false,
         "<C-f>": false
     },
-
-    // Custom CSS and JS
-    "vscode_custom_css.imports": [
-        "file:///Users/dannyfestor/git/dotfiles/VSCode/custom.css"
-    ],
-
-    // Language settings etc
+    "extensions.experimental.affinity": {
+        "vscodevim.vim": 1
+    },
+    "redhat.telemetry.enabled": false,
+    "zig.path": "",
+    "zig.zls.path": "",
+    "zig.initialSetupDone": true,
     "[php]": {
         "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
     },
     "blade.format.enable": true,
     "[javascript]": {
-        "editor.defaultFormatter": "biomejs.biome",
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.formatOnSave": true
     },
     "[javascriptreact]": {
@@ -122,11 +97,11 @@
         "editor.formatOnSave": true
     },
     "[typescript]": {
-        "editor.defaultFormatter": "biomejs.biome",
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.formatOnSave": true
     },
     "[typescriptreact]": {
-        "editor.defaultFormatter": "biomejs.biome",
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.formatOnSave": true
     },
     "[svelte]": {
@@ -148,7 +123,6 @@
     "editor.unicodeHighlight.nonBasicASCII": false,
     "gopls": {},
     "github.copilot.editor.enableAutoCompletions": true,
-    "dart.flutterSdkPath": "/Users/dannyfestor/flutter",
     "editor.inlayHints.padding": true,
     "typescript.inlayHints.parameterNames.enabled": "literals",
     "javascript.inlayHints.enumMemberValues.enabled": true,
@@ -162,87 +136,17 @@
         "editor.defaultFormatter": "astro-build.astro-vscode"
     },
     "[jsonc]": {
-        "editor.defaultFormatter": "vscode.json-language-features"
-    },
-    "window.titleBarStyle": "custom",
-    "[markdown]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
-    "workbench.iconTheme": "catppuccin-latte",
-    "github.copilot.enable": {
-        "*": false,
-        "plaintext": false,
-        "markdown": false,
-        "scminput": false
+    "window.customTitleBarVisibility": "windowed",
+    "workbench.startupEditor": "none",
+    "workbench.iconTheme": "catppuccin-mocha",
+    "git.blame.editorDecoration.enabled": true,
+    "git.blame.statusBarItem.enabled": false,
+    "workbench.preferredDarkColorTheme": "Catppuccin Mocha",
+    "workbench.reduceMotion": "on",
+    "files.exclude": {
+        "**/.git": false,
     },
-    "highlight.regexes": {
-        "((?:<!-- *)?(?:#|// @|//|./\\*+|<!--|--|\\* @|{!|{{!--|{{!) *TODO(?:\\s*\\([^)]+\\))?:?)((?!\\w)(?: *-->| *\\*/| *!}| *--}}| *}}|(?= *(?:[^:]//|/\\*+|<!--|@|--|{!|{{!--|{{!))|(?: +[^\\n@]*?)(?= *(?:[^:]//|/\\*+|<!--|@|--(?!>)|{!|{{!--|{{!))|(?: +[^@\\n]+)?))": {
-            "filterFileRegex": ".*(?<!CHANGELOG.md)$",
-            "decorations": [
-                {
-                    "overviewRulerColor": "#ffcc00",
-                    "backgroundColor": "#ffcc00",
-                    "color": "#1f1f1f",
-                    "fontWeight": "bold"
-                },
-                {
-                    "backgroundColor": "#ffcc00",
-                    "color": "#1f1f1f"
-                }
-            ]
-        },
-        "((?:<!-- *)?(?:#|// @|//|./\\*+|<!--|--|\\* @|{!|{{!--|{{!) *(?:FIXME|FIX|BUG|UGLY|DEBUG|HACK)(?:\\s*\\([^)]+\\))?:?)((?!\\w)(?: *-->| *\\*/| *!}| *--}}| *}}|(?= *(?:[^:]//|/\\*+|<!--|@|--|{!|{{!--|{{!))|(?: +[^\\n@]*?)(?= *(?:[^:]//|/\\*+|<!--|@|--(?!>)|{!|{{!--|{{!))|(?: +[^@\\n]+)?))": {
-            "filterFileRegex": ".*(?<!CHANGELOG.md)$",
-            "decorations": [
-                {
-                    "overviewRulerColor": "#cc0000",
-                    "backgroundColor": "#cc0000",
-                    "color": "#1f1f1f",
-                    "fontWeight": "bold"
-                },
-                {
-                    "backgroundColor": "#cc0000",
-                    "color": "#1f1f1f"
-                }
-            ]
-        },
-        "((?:<!-- *)?(?:#|// @|//|./\\*+|<!--|--|\\* @|{!|{{!--|{{!) *(?:REVIEW|OPTIMIZE|TSC)(?:\\s*\\([^)]+\\))?:?)((?!\\w)(?: *-->| *\\*/| *!}| *--}}| *}}|(?= *(?:[^:]//|/\\*+|<!--|@|--|{!|{{!--|{{!))|(?: +[^\\n@]*?)(?= *(?:[^:]//|/\\*+|<!--|@|--(?!>)|{!|{{!--|{{!))|(?: +[^@\\n]+)?))": {
-            "filterFileRegex": ".*(?<!CHANGELOG.md)$",
-            "decorations": [
-                {
-                    "overviewRulerColor": "#00ccff",
-                    "backgroundColor": "#00ccff",
-                    "color": "#1f1f1f",
-                    "fontWeight": "bold"
-                },
-                {
-                    "backgroundColor": "#00ccff",
-                    "color": "#1f1f1f"
-                }
-            ]
-        },
-        "((?:<!-- *)?(?:#|// @|//|./\\*+|<!--|--|\\* @|{!|{{!--|{{!) *(?:IDEA)(?:\\s*\\([^)]+\\))?:?)((?!\\w)(?: *-->| *\\*/| *!}| *--}}| *}}|(?= *(?:[^:]//|/\\*+|<!--|@|--|{!|{{!--|{{!))|(?: +[^\\n@]*?)(?= *(?:[^:]//|/\\*+|<!--|@|--(?!>)|{!|{{!--|{{!))|(?: +[^@\\n]+)?))": {
-            "filterFileRegex": ".*(?<!CHANGELOG.md)$",
-            "decorations": [
-                {
-                    "overviewRulerColor": "#cc00cc",
-                    "backgroundColor": "#cc00cc",
-                    "color": "#1f1f1f",
-                    "fontWeight": "bold"
-                },
-                {
-                    "backgroundColor": "#cc00cc",
-                    "color": "#1f1f1f"
-                }
-            ]
-        }
-    },
-    "workbench.colorTheme": "Catppuccin Latte",
-    "makefile.configureOnOpen": true,
-    "workbench.preferredDarkColorTheme": "Catppuccin Macchiato",
-    "workbench.preferredLightColorTheme": "Catppuccin Latte",
-    "window.autoDetectColorScheme": true,
-    "editor.wordWrap": "on",
-    "window.commandCenter": true,
-
+    "workbench.statusBar.visible": false
 }

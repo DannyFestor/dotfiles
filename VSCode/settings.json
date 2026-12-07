@@ -19,9 +19,8 @@
     /**
     * Hide Everything
     */
-    "workbench.activityBar.location": "hidden",
+    "workbench.activityBar.location": "top",
     "workbench.sideBar.location": "right",
-    "workbench.statusBar.visible": false,
     "workbench.editor.showTabs": "none",
     "editor.guides.indentation": false,
     "editor.minimap.enabled": false,
@@ -32,12 +31,11 @@
     */
     "breadcrumbs.enabled": false,
     "scm.diffDecorations": "none",
-    "editor.hover.enabled": true,
+    "editor.hover.enabled": "on",
     "editor.matchBrackets": "near",
     "workbench.tips.enabled": false,
     "editor.colorDecorators": true,
     "git.decorations.enabled": true,
-    "workbench.startupEditor": "none",
     "editor.lightbulb.enabled": "off",
     "editor.selectionHighlight": true,
     "editor.overviewRulerBorder": false,
@@ -56,7 +54,7 @@
     /**
     * Typography
     **/
-    "workbench.colorTheme": "Tokyo Night Moon",
+    "workbench.colorTheme": "Catppuccin Macchiato",
     "editor.fontFamily": "'JetBrainsMono Nerd Font', Menlo, Monaco, 'Courier New', monospace",
     "editor.fontSize": 18, // "editor.fontSize": 15,
     "editor.fontLigatures": true,
@@ -168,7 +166,6 @@
     "editor.unicodeHighlight.nonBasicASCII": false,
     "gopls": {},
     "github.copilot.editor.enableAutoCompletions": true,
-    "dart.flutterSdkPath": "/Users/dannyfestor/flutter",
     "editor.inlayHints.padding": true,
     "typescript.inlayHints.parameterNames.enabled": "literals",
     "javascript.inlayHints.enumMemberValues.enabled": true,
@@ -186,5 +183,7 @@
     },
     "window.customTitleBarVisibility": "windowed",
     "window.titleBarStyle": "custom",
+    "workbench.startupEditor": "none",
+    "workbench.iconTheme": "catppuccin-macchiato",
 
 }

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Removes the linked worktrees of a repository whose pull request is merged or
+# closed, as long as they hold no uncommitted changes and no unpushed commits.
+# Usage: prune-merged-worktrees [repo-path]   (default: current directory)
+set -euo pipefail
+
+repo="${1:-.}"
+cd "$repo"
+main_worktree="$(git rev-parse --path-format=absolute --git-common-dir | xargs dirname)"
+
+pull_request_state() {
+  gh pr list --head "$1" --state all --limit 1 --json state --jq '.[0].state // ""' 2>/dev/null
+}
+
+is_clean() {
+  [[ -z "$(git -C "$1" status --porcelain)" ]]
+}
+
+is_pushed() {
+  [[ "$(git -C "$1" rev-list --count HEAD --not --remotes=origin)" == 0 ]]
+}
+
+prune_worktree() {
+  local path="$1" branch="$2" state
+  state="$(pull_request_state "$branch")"
+  [[ "$state" == MERGED || "$state" == CLOSED ]] || return 0
+  if ! is_clean "$path" || ! is_pushed "$path"; then
+    echo "kept $path ($branch, PR $state): uncommitted or unpushed work"
+    return 0
+  fi
+  git worktree remove --force "$path"
+  echo "removed $path ($branch, PR $state)"
+}
+
+list_linked_worktrees() {
+  git worktree list --porcelain | awk -v main="$main_worktree" '
+    /^worktree / { path = substr($0, 10) }
+    /^branch refs\/heads\// { if (path != main) print path "\t" substr($0, 19) }'
+}
+
+git fetch --quiet --prune origin || true
+while IFS=$'\t' read -r path branch; do
+  prune_worktree "$path" "$branch"
+done < <(list_linked_worktrees)
+git worktree prune

@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# Works the tickets of one .scratch/<feature>/issues/ directory blockers-first, one fresh
+# headless Claude session per ticket. The script, not the model, picks the next ticket and
+# decides whether to continue, so a confused session cannot derail the run.
+set -euo pipefail
+
+readonly LOOP_SETTINGS="$HOME/.claude/loops/scratch-loop.settings.json"
+readonly FINISHED_STATUS='^(done|resolved|implemented)'
+readonly CLOSED_STATUS='^(done|resolved|implemented|wontfix)'
+readonly AGENT_READY_STATUS='^ready-for-agent'
+
+usage() {
+  echo "usage: implement-scratch-loop <feature-slug> [--dry-run]" >&2
+  echo "  works .scratch/<feature-slug>/issues/ blockers-first; --dry-run prints the next ticket" >&2
+  exit 64
+}
+
+fail() {
+  echo "implement-scratch-loop: $*" >&2
+  exit 1
+}
+
+say() {
+  printf '\n\033[1m▶ %s\033[0m\n' "$*"
+}
+
+ticket_status() {
+  grep -m1 -E '^\*{0,2}Status:' "$1" | sed -E 's/^\*{0,2}Status:\*{0,2}[[:space:]]*//' || true
+}
+
+ticket_number() {
+  basename "$1" | grep -oE '^[0-9]+'
+}
+
+ticket_title() {
+  grep -m1 -E '^# ' "$1" | sed -E 's/^# +([0-9]+[[:space:]]*[—:.-]+[[:space:]]*)?//'
+}
+
+blocker_numbers() {
+  grep -m1 -E '^\*{0,2}Blocked by:' "$1" | grep -oE '\b[0-9]{2}\b' || true
+}
+
+ticket_file_for_number() {
+  local matches=("$ISSUES_DIR/$1"-*.md)
+  [[ -e "${matches[0]}" ]] && echo "${matches[0]}"
+}
+
+has_status() {
+  grep -qE "$2" <<<"$(ticket_status "$1")"
+}
+
+is_finished() {
+  has_status "$1" "$FINISHED_STATUS"
+}
+
+blockers_finished() {
+  local number blocker
+  for number in $(blocker_numbers "$1"); do
+    blocker="$(ticket_file_for_number "$number")" || return 1
+    is_finished "$blocker" || return 1
+  done
+}
+
+is_ready() {
+  has_status "$1" "$AGENT_READY_STATUS" && blockers_finished "$1"
+}
+
+next_ticket() {
+  local ticket
+  for ticket in "$ISSUES_DIR"/*.md; do
+    if is_ready "$ticket"; then
+      echo "$ticket"
+      return
+    fi
+  done
+}
+
+report_open_tickets() {
+  local ticket open=0
+  for ticket in "$ISSUES_DIR"/*.md; do
+    has_status "$ticket" "$CLOSED_STATUS" && continue
+    echo "  open: $(basename "$ticket") — $(ticket_status "$ticket")"
+    open=1
+  done
+  [[ $open -eq 0 ]] && echo "  every ticket is closed"
+  return 0
+}
+
+require_clean_tree() {
+  [[ -z "$(git status --porcelain)" ]] ||
+    fail "working tree is dirty; commit or stash first so each ticket lands as its own change"
+}
+
+spec_pointer() {
+  [[ -f "$FEATURE_DIR/spec.md" ]] && echo "The spec is $FEATURE_DIR/spec.md."
+  return 0
+}
+
+ticket_prompt() {
+  cat <<EOF
+/implement $1
+
+You are one iteration of an unattended loop. Nobody can answer questions; decide, or hand back.
+$(spec_pointer)
+
+- Work on this ticket only. Commit waypoints with git add / git commit as you go; the loop commits whatever is left.
+- Never run integration tests (internal/presentation/handler/integration). They take hours. Run focused unit tests; the whole unit suite is \`go list ./... | grep -v /integration | xargs go test\`. The loop runs that suite and \`make lint\` after you finish, so skip the full-suite step.
+- Docker, the local stack and schema migrations are unavailable to you.
+- When the ticket is done: tick its acceptance criteria and set its Status line to \`done\`.
+- When you cannot finish (needs the local stack, a migration, an integration test run, or a human decision): set its Status line to \`ready-for-human\` and explain under \`## Comments\` at the bottom of the ticket.
+EOF
+}
+
+run_session() {
+  local ticket="$1" log
+  log="$LOG_DIR/$(ticket_number "$ticket").log"
+  mkdir -p "$LOG_DIR"
+  say "$(basename "$ticket") — $(ticket_title "$ticket") (log: $log)"
+  claude -p "$(ticket_prompt "$ticket")" \
+    --setting-sources user,project \
+    --settings "$LOOP_SETTINGS" \
+    --permission-mode dontAsk 2>&1 | tee "$log"
+}
+
+passes_unit_gate() {
+  say "unit gate: unit tests + make lint"
+  go list ./... | grep -v /integration | xargs go test && make lint
+}
+
+commit_leftovers() {
+  [[ -z "$(git status --porcelain)" ]] && return
+  git add -A
+  git commit -m "$(ticket_number "$1"): $(ticket_title "$1")"
+}
+
+work_ticket() {
+  local ticket="$1"
+  run_session "$ticket"
+
+  is_finished "$ticket" ||
+    fail "$(basename "$ticket") stopped at '$(ticket_status "$ticket")'; see its ## Comments"
+
+  passes_unit_gate ||
+    fail "unit gate is red after $(basename "$ticket"); changes left uncommitted"
+
+  commit_leftovers "$ticket"
+}
+
+loop() {
+  local ticket
+  while ticket="$(next_ticket)" && [[ -n "$ticket" ]]; do
+    work_ticket "$ticket"
+  done
+  say "no ticket is ready"
+  report_open_tickets
+}
+
+dry_run() {
+  local ticket
+  ticket="$(next_ticket)"
+  if [[ -n "$ticket" ]]; then
+    echo "next: $(basename "$ticket") — $(ticket_title "$ticket")"
+  else
+    echo "no ticket is ready"
+  fi
+  report_open_tickets
+}
+
+main() {
+  [[ $# -ge 1 && $# -le 2 ]] || usage
+  [[ $# -eq 1 || "$2" == "--dry-run" ]] || usage
+
+  cd "$(git rev-parse --show-toplevel)"
+  readonly FEATURE_DIR=".scratch/$1"
+  readonly ISSUES_DIR="$FEATURE_DIR/issues"
+  readonly LOG_DIR="$FEATURE_DIR/loop-logs"
+  [[ -d "$ISSUES_DIR" ]] || fail "no tickets at $ISSUES_DIR"
+
+  if [[ "${2:-}" == "--dry-run" ]]; then
+    dry_run
+    return
+  fi
+
+  [[ -f "$LOOP_SETTINGS" ]] || fail "missing $LOOP_SETTINGS"
+  require_clean_tree
+  loop
+}
+
+main "$@"
