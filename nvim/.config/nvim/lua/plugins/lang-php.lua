@@ -11,10 +11,6 @@ local function has_prettier_plugin_blade(_, ctx)
   return node_modules ~= nil and vim.uv.fs_stat(vim.fs.joinpath(node_modules, "prettier-plugin-blade")) ~= nil
 end
 
-local function has_twigcs()
-  return vim.fn.executable("twigcs") == 1
-end
-
 return {
   {
     "nvim-treesitter/nvim-treesitter",
@@ -42,16 +38,14 @@ return {
     "mfussenegger/nvim-lint",
     opts = function(_, opts)
       opts.linters_by_ft.php = { "phpstan" }
-      opts.linters.twigcs = { condition = has_twigcs }
+      opts.linters_by_ft.twig = { "twig-cs-fixer" }
     end,
   },
 
   {
     "mason-org/mason.nvim",
     opts = function(_, opts)
-      opts.ensure_installed = vim.tbl_filter(function(package)
-        return package ~= "phpcs"
-      end, opts.ensure_installed)
+      require("config.mason").skip_install(opts, { "phpcs", "twigcs" })
       vim.list_extend(opts.ensure_installed, { "pint", "phpstan", "blade-formatter" })
     end,
   },

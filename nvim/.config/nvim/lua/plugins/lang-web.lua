@@ -68,7 +68,6 @@ return {
         cssls = {},
         oxlint = {},
         eslint = {},
-        oxfmt = { enabled = false },
       },
     },
   },

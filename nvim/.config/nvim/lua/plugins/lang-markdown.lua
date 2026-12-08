@@ -28,9 +28,7 @@ return {
   {
     "mason-org/mason.nvim",
     opts = function(_, opts)
-      opts.ensure_installed = vim.tbl_filter(function(package)
-        return package ~= "markdownlint-cli2"
-      end, opts.ensure_installed)
+      require("config.mason").skip_install(opts, { "markdownlint-cli2" })
     end,
   },
 }
