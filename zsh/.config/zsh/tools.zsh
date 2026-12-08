@@ -4,12 +4,10 @@
 export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
 [[ -d "$PNPM_HOME" ]] && path=("$PNPM_HOME" $path)
 
-# Mise (runtime version manager — init script cached; hooks activate on first prompt/cd)
+# Mise (runtime version manager — static activate script cached; _mise_hook runs dynamically)
 export MISE_GO_SET_GOBIN=false
 _zsh_mise_init() {
-  local mise_bin="$1"
-  env -u MISE_SHELL -u __MISE_DIFF -u __MISE_SESSION -u __MISE_ORIG_PATH "$mise_bin" activate zsh \
-    | sed '/^_mise_hook$/d'
+  env -u MISE_SHELL -u __MISE_DIFF -u __MISE_SESSION -u __MISE_ORIG_PATH "$1" activate zsh
 }
 if (( $+commands[mise] )); then
   _zsh_cached_eval mise "$commands[mise]" _zsh_mise_init "$commands[mise]"
@@ -34,30 +32,30 @@ if (( $+commands[zoxide] )); then
 fi
 
 # Lazy-loaded completions (0 ms startup cost; load on first tab-completion or invocation)
+_zsh_lazy_compdef() {
+  local name="$1"
+  local script="$2"
+  shift 2
+  [[ -s "$script" ]] || return 0
+
+  local loader="_lazy_load_${name}_completion"
+  eval "
+    ${loader}() {
+      unfunction ${loader} 2>/dev/null
+      source ${(q)script}
+      if (( \$+_comps[\$service] )) && [[ \"\${_comps[\$service]}\" != ${loader} ]]; then
+        \${=_comps[\$service]}
+      fi
+    }
+  "
+  compdef "$loader" "$@"
+}
 
 # Google Cloud SDK completions (gcloud / gsutil / bq)
-if [[ -f "$HOME/.gcloud/google-cloud-sdk/completion.zsh.inc" ]]; then
-  _lazy_load_gcloud_completion() {
-    unfunction _lazy_load_gcloud_completion 2>/dev/null
-    source "$HOME/.gcloud/google-cloud-sdk/completion.zsh.inc"
-    if (( $+_comps[$service] )); then
-      ${=_comps[$service]}
-    fi
-  }
-  compdef _lazy_load_gcloud_completion gcloud gsutil bq
-fi
+_zsh_lazy_compdef gcloud "$HOME/.gcloud/google-cloud-sdk/completion.zsh.inc" gcloud gsutil bq
 
 # Bun completions
-if [[ -s "$HOME/.bun/_bun" ]]; then
-  _lazy_load_bun_completion() {
-    unfunction _lazy_load_bun_completion 2>/dev/null
-    source "$HOME/.bun/_bun"
-    if (( $+_comps[bun] )); then
-      ${=_comps[bun]}
-    fi
-  }
-  compdef _lazy_load_bun_completion bun
-fi
+_zsh_lazy_compdef bun "$HOME/.bun/_bun" bun
 
 # Vite+ wrapper & completions (vp / vpr)
 if [[ -f "$HOME/.vite-plus/env" ]]; then
@@ -68,12 +66,7 @@ if [[ -f "$HOME/.vite-plus/env" ]]; then
       vp "$@"
     }
   fi
-  _lazy_load_vp_completion() {
-    unfunction _lazy_load_vp_completion 2>/dev/null
-    source "$HOME/.vite-plus/env"
-    if (( $+_comps[$service] )); then
-      ${=_comps[$service]}
-    fi
-  }
-  compdef _lazy_load_vp_completion vp vpr
+  _zsh_lazy_compdef vp "$HOME/.vite-plus/env" vp vpr
 fi
+
+unfunction _zsh_lazy_compdef 2>/dev/null

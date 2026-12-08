@@ -32,10 +32,10 @@ up-all() {
   local has_omarchy=0
   (( $+commands[omarchy] )) && has_omarchy=1
 
-  # Each entry is 4 elements: mode, bin, display name, command
+  # Each entry is 4 elements: mode, bin, display name, command (or skip reason when mode=skip)
   # Modes:
-  #   system - OS/runtime manager step (handled explicitly)
-  #   skip   - Always skip with reason in `cmd`
+  #   system - OS/runtime manager step
+  #   skip   - Explicitly skipped (e.g. redundant under Omarchy)
   #   self   - Self-updating binary (skip if missing or owned by mise /usr /opt/homebrew)
   #   global - Global package manager update (skip if missing or Omarchy lazy wrapper)
   local -a steps=()
@@ -84,38 +84,22 @@ up-all() {
     (( step_num++ ))
     skip_reason=""
 
-    case "$mode" in
-      skip)
-        skip_reason="$cmd"
-        ;;
-      system)
-        bin_path="$(whence -p "$bin" 2>/dev/null)"
-        [[ -z "$bin_path" ]] && skip_reason="not installed"
-        ;;
-      self)
-        bin_path="$(whence -p "$bin" 2>/dev/null)"
-        if [[ -z "$bin_path" ]]; then
-          skip_reason="not installed"
-        else
-          case "$bin_path" in
-            */mise/command-wrappers/*) skip_reason="uninstalled Omarchy lazy wrapper" ;;
-            */mise/*)                  skip_reason="managed by mise" ;;
-            /usr/*)                    skip_reason="managed by system package manager" ;;
-            /opt/homebrew/*)           skip_reason="managed by Homebrew" ;;
-          esac
-        fi
-        ;;
-      global)
-        bin_path="$(whence -p "$bin" 2>/dev/null)"
-        if [[ -z "$bin_path" ]]; then
-          skip_reason="not installed"
-        else
-          case "$bin_path" in
-            */mise/command-wrappers/*) skip_reason="uninstalled Omarchy lazy wrapper" ;;
-          esac
-        fi
-        ;;
-    esac
+    if [[ "$mode" == "skip" ]]; then
+      skip_reason="$cmd"
+    else
+      bin_path="$(whence -p "$bin" 2>/dev/null)"
+      if [[ -z "$bin_path" ]]; then
+        skip_reason="not installed"
+      elif [[ "$mode" == "self" || "$mode" == "global" ]] && [[ "$bin_path" == */mise/command-wrappers/* ]]; then
+        skip_reason="uninstalled Omarchy lazy wrapper"
+      elif [[ "$mode" == "self" ]]; then
+        case "$bin_path" in
+          */mise/*)        skip_reason="managed by mise" ;;
+          /usr/*)          skip_reason="managed by system package manager" ;;
+          /opt/homebrew/*) skip_reason="managed by Homebrew" ;;
+        esac
+      fi
+    fi
 
     if [[ -n "$skip_reason" ]]; then
       printf "\033[2m[%d/%d] ⊘ %s (skipped: %s)\033[0m\n" "$step_num" "$total" "$name" "$skip_reason"
