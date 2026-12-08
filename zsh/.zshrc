@@ -82,3 +82,6 @@ if (( $+commands[sheldon] )); then
 fi
 
 unset _zsh_config_dir
+
+# bun completions
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
