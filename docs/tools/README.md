@@ -13,4 +13,5 @@ Categorized reference for the CLI, TUI, and developer tools in this setup, with 
 - [System & Files](./system-and-files.md) — `btop`, `dust`, `duf`, `fastfetch`, `rsync`, `hyperfine`, `tokei`, `watchexec`, `just`, `mole`, `syncthing`
 - [Data, Network & API](./data-network-and-api.md) — `jq` (deep guide), `fx`, `yq`, `xh`, `curl`, `wget`, `aria2`, `posting`, `harlequin`, `tailscale`
 - [Media & Docs](./media-and-docs.md) — `ffmpeg`, `yt-dlp`, `imagemagick`, `exiftool`, `poppler`, `glow`, `newsboat`
+- [Newsboat Guide](./newsboat.md) — reading feeds, keys, tags and adding feeds
 - [Dev Runtimes & Services](./dev-runtimes-and-services.md) — `mise`, `php`/`composer`, `pnpm`/`npm`/`bun`, `go`, `uv`, `podman`/`orbstack`/`lazydocker`, `postgresql`, `typesense`, `caddy`/`nginx`, `terraform`

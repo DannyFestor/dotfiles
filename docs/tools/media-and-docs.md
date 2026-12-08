@@ -56,7 +56,7 @@ glow docs/tools/                             # Interactive TUI browser for a fol
 ```
 
 ## `newsboat` — Terminal RSS/Atom feed reader
-Configured in `~/.newsboat/config` with Vim keybindings (`j`/`k`/`Ctrl+d`/`Ctrl+u`) and cross-platform browser opening.
+Configured in `~/.newsboat/config` and `~/.newsboat/urls`. See the [Newsboat guide](./newsboat.md) for the keys and the daily routine.
 ```sh
-newsboat                     # Open reader (`r` reload feed, `R` reload all, `o` open in browser)
+newsboat                     # Open reader, then `R` to fetch every feed
 ```

@@ -1,8 +1,97 @@
-https://stitcher.io/rss
-https://feed.laravel-news.com
-https://blog.dreamsofcode.io/rss.xml
-https://antonz.org/index.xml
-https://www.alexedwards.net/static/feed.rss
-https://devblogs.microsoft.com/typescript/feed/
-https://go.dev/blog/feed.atom
-https://blog.rust-lang.org/feed.xml
+# Each feed: <url> "<topic>" "<tech|hobby>" ["releases"] ["de"|"jp"] ["~Display title"]
+# Topics: php go ts rust sql cli ai | gaming japan photo music cycling
+# Query feed names cannot contain ":", so "~" title tags carry the display names.
+# Dividers are query feeds whose filter matches nothing; they only label sections.
+
+"query:Unread (Last 3 Days):unread = \"yes\" and age <= 3"
+"query:Unread Tech:unread = \"yes\" and tags # \"tech\"" "~Unread: Tech"
+"query:Unread Hobbies:unread = \"yes\" and tags # \"hobby\"" "~Unread: Hobbies"
+"query:Unread Releases:unread = \"yes\" and tags # \"releases\"" "~Unread: Releases"
+
+"query:--- PHP & Symfony ---:unread = \"yes\" and unread = \"no\""
+https://stitcher.io/rss "php" "tech"
+https://feed.laravel-news.com "php" "tech"
+https://feeds.feedburner.com/symfony/blog "php" "tech"
+https://phpstan.org/rss.xml "php" "tech"
+https://www.php.net/feed.atom "php" "tech" "releases"
+https://github.com/laravel/framework/releases.atom "php" "tech" "releases" "~Laravel releases"
+
+"query:--- Go ---:unread = \"yes\" and unread = \"no\""
+https://go.dev/blog/feed.atom "go" "tech"
+https://www.alexedwards.net/static/feed.rss "go" "tech"
+https://antonz.org/index.xml "go" "tech"
+https://eli.thegreenplace.net/feeds/all.atom.xml "go" "tech"
+https://research.swtch.com/feed.atom "go" "tech"
+https://cprss.s3.amazonaws.com/golangweekly.com.xml "go" "tech"
+https://github.com/golang/go/tags.atom "go" "tech" "releases" "~Go releases"
+
+"query:--- TypeScript & JavaScript ---:unread = \"yes\" and unread = \"no\""
+https://cprss.s3.amazonaws.com/javascriptweekly.com.xml "ts" "tech"
+https://overreacted.io/rss.xml "ts" "tech"
+https://vite.dev/blog.rss "ts" "tech"
+https://devblogs.microsoft.com/typescript/feed/ "ts" "tech" "releases"
+https://github.com/vuejs/core/releases.atom "ts" "tech" "releases" "~Vue releases"
+https://nodejs.org/en/feed/releases.xml "ts" "tech" "releases"
+
+"query:--- Rust ---:unread = \"yes\" and unread = \"no\""
+https://this-week-in-rust.org/atom.xml "rust" "tech"
+https://fasterthanli.me/index.xml "rust" "tech"
+https://without.boats/index.xml "rust" "tech"
+https://smallcultfollowing.com/babysteps/atom.xml "rust" "tech"
+https://matklad.github.io/feed.xml "rust" "tech"
+https://blog.rust-lang.org/feed.xml "rust" "tech" "releases"
+
+"query:--- SQL & Databases ---:unread = \"yes\" and unread = \"no\""
+https://cprss.s3.amazonaws.com/postgresweekly.com.xml "sql" "tech"
+https://www.depesz.com/feed/ "sql" "tech"
+https://www.cybertec-postgresql.com/en/feed/ "sql" "tech" "~CYBERTEC PostgreSQL"
+https://use-the-index-luke.com/blog/feed "sql" "tech"
+https://modern-sql.com/feed "sql" "tech"
+https://duckdb.org/feed.xml "sql" "tech"
+https://www.postgresql.org/versions.rss "sql" "tech" "releases"
+
+"query:--- CLI & Neovim ---:unread = \"yes\" and unread = \"no\""
+https://www.youtube.com/feeds/videos.xml?channel_id=UCWQaM7SpSECp9FELz-cHzuQ "cli" "tech" "~Dreams of Code"
+https://neovim.io/news.xml "cli" "tech"
+https://jvns.ca/atom.xml "cli" "tech"
+https://mitchellh.com/feed.xml "cli" "tech"
+https://www.brendangregg.com/blog/rss.xml "cli" "tech"
+https://github.com/LazyVim/LazyVim/releases.atom "cli" "tech" "releases" "~LazyVim releases"
+https://github.com/tmux/tmux/releases.atom "cli" "tech" "releases" "~tmux releases"
+
+"query:--- AI Engineering ---:unread = \"yes\" and unread = \"no\""
+https://simonwillison.net/atom/entries/ "ai" "tech"
+https://lilianweng.github.io/index.xml "ai" "tech"
+https://hamel.dev/index.xml "ai" "tech"
+https://eugeneyan.com/rss/ "ai" "tech"
+https://karpathy.github.io/feed.xml "ai" "tech"
+https://addyo.substack.com/feed "ai" "tech" "~Addy Osmani"
+
+"query:--- Gaming ---:unread = \"yes\" and unread = \"no\""
+https://www.filfre.net/feed/ "gaming" "hobby"
+https://howtomarketagame.com/feed/ "gaming" "hobby"
+https://www.pentadact.com/feed/ "gaming" "hobby"
+https://superjumpmagazine.com/feed "gaming" "hobby"
+
+"query:--- Japan ---:unread = \"yes\" and unread = \"no\""
+https://unseenjapan.com/feed/ "japan" "hobby"
+https://www.tokyocheapo.com/feed/ "japan" "hobby" "~Tokyo Cheapo"
+https://www.spoon-tamago.com/feed/ "japan" "hobby"
+https://www.publickey1.jp/atom.xml "japan" "hobby" "jp"
+
+"query:--- Photography ---:unread = \"yes\" and unread = \"no\""
+https://www.lensrentals.com/blog/feed/ "photo" "hobby"
+https://photographylife.com/feed "photo" "hobby"
+https://www.thomasfitzgeraldphotography.com/feed "photo" "hobby" "~Thomas Fitzgerald Photography"
+https://www.japancamerahunter.com/feed/ "photo" "hobby"
+
+"query:--- Music ---:unread = \"yes\" and unread = \"no\""
+https://www.jazzguitar.be/blog/feed/ "music" "hobby" "~Jazz Guitar Online"
+https://www.guitarnoise.com/feed/ "music" "hobby"
+https://www.pianote.com/blog/feed/ "music" "hobby" "~Pianote"
+https://www.ethanhein.com/wp/feed/ "music" "hobby"
+
+"query:--- Cycling ---:unread = \"yes\" and unread = \"no\""
+https://www.renehersecycles.com/feed/ "cycling" "hobby"
+https://www.cyclingabout.com/feed/ "cycling" "hobby"
+https://www.adventurecycling.org/feed/ "cycling" "hobby"
