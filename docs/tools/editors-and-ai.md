@@ -33,9 +33,10 @@ claude --resume              # Resume a previous session
 ```
 
 ## `opencode` — Open-source terminal AI coding agent
-Configured in `agents/.config/opencode/opencode.jsonc`. Interactive Zsh wrappers (`opencode` and `opencode2` in `zsh/.config/zsh/functions.zsh`) inject `CONTEXT7_API_KEY` on demand via `with-secrets` and Proton Pass CLI (`pass-cli`) using `~/.config/zsh/secrets.env`.
+Configured in `agents/.config/opencode/opencode.jsonc`. Interactive Zsh wrappers (`opencode` and `opencode2` in `zsh/.config/zsh/functions.zsh`) inject `CONTEXT7_API_KEY` on demand via `with-secrets`, backed by Proton Pass CLI (`pass-cli`), `~/.config/zsh/secrets.env`, and the local OS keyring cache for fast offline launches.
 ```sh
-pass-cli login               # Authenticate Proton Pass CLI once per session/keyring
+pass-cli login               # Authenticate Proton Pass CLI (needed for first sync / rotation)
+with-secrets --sync          # Refresh cached secrets in OS keyring from Proton Pass
 opencode                     # Start OpenCode TUI with injected secrets
 opencode2                    # Start OpenCode v2 with injected secrets
 command opencode             # Bypass secret injection and run the binary directly

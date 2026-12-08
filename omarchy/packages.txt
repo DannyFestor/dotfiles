@@ -3,6 +3,7 @@
 
 # Core dotfiles & shell
 atuin
+libsecret
 starship
 stow
 zoxide
