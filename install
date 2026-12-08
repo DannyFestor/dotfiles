@@ -4,13 +4,15 @@
 # platform-specific paths (VSCode, Cursor, pnpm).
 #
 # Usage:
-#   ./install              # Symlink dotfiles for the current OS
-#   ./install --packages   # Install OS packages first, then symlink dotfiles
-#   ./install --dry-run    # Preview actions without making changes
+#   ./install                  # Symlink dotfiles for the current OS
+#   ./install --packages       # Install OS packages first, then symlink dotfiles
+#   ./install --macos-defaults # Apply macOS system defaults (macOS only)
+#   ./install --dry-run        # Preview actions without making changes
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_PACKAGES=false
+APPLY_MACOS_DEFAULTS=false
 DRY_RUN=false
 
 usage() {
@@ -18,18 +20,20 @@ usage() {
 Usage: ./install [options]
 
 Options:
-  --packages   Install OS packages (Homebrew Brewfile on macOS, pacman/yay on Omarchy)
-  --dry-run    Print what would be done without modifying files
-  -h, --help   Show this help message
+  --packages        Install OS packages (Homebrew Brewfile on macOS, pacman/yay on Omarchy)
+  --macos-defaults  Apply macOS system preferences via macos/defaults.sh (macOS only)
+  --dry-run         Print what would be done without modifying files
+  -h, --help        Show this help message
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --packages) INSTALL_PACKAGES=true; shift ;;
-    --dry-run)  DRY_RUN=true; shift ;;
-    -h|--help)  usage; exit 0 ;;
-    *) echo "Unknown option: $1" >&2; usage; exit 64 ;;
+    --packages)       INSTALL_PACKAGES=true; shift ;;
+    --macos-defaults) APPLY_MACOS_DEFAULTS=true; shift ;;
+    --dry-run)        DRY_RUN=true; shift ;;
+    -h|--help)        usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 64 ;;
   esac
 done
 
@@ -289,6 +293,19 @@ if [[ ! -f "$HOME/.config/theme/mode" && -x "$HOME/.local/bin/theme-toggle" ]]; 
     echo "[dry-run] theme-toggle dark"
   else
     "$HOME/.local/bin/theme-toggle" dark >/dev/null
+  fi
+fi
+
+if $APPLY_MACOS_DEFAULTS; then
+  if [[ "$OS" == "macos" ]]; then
+    log "Applying macOS system defaults..."
+    if $DRY_RUN; then
+      "$DOTFILES_DIR/macos/defaults.sh" --dry-run
+    else
+      "$DOTFILES_DIR/macos/defaults.sh"
+    fi
+  else
+    warn "Skipping --macos-defaults on non-macOS host (detected OS: $OS)."
   fi
 fi
 
