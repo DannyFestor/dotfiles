@@ -16,6 +16,7 @@ composer global update       # Update global PHP tools
 composer audit               # Check project dependencies for known CVEs
 a migrate:fresh --seed       # Alias `amf` (where `a` = `php artisan`)
 ```
+On Omarchy, see the [Omarchy PHP Dev Stack](./omarchy-php-stack.md) guide for Flock (`flk`) and its alternatives.
 
 ## `pnpm`, `npm`, & `bun`
 Both `pnpm` (`minimumReleaseAge: 4320`) and `npm` (`min-release-age=3`) enforce a **3-day release-age cooldown** against supply-chain attacks.
