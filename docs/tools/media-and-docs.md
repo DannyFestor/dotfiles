@@ -72,7 +72,7 @@ Tags in `~/.newsboat/urls`: each feed has one topic (`php`, `go`, `ts`, `rust`, 
 | `R` / `r` | Reload all feeds / the selected feed |
 | `l` | Show or hide feeds without unread articles |
 | `t` / `Ctrl+t` | Show only feeds with a tag / clear the tag |
-| `f` / `Ctrl+f` | Apply a quick filter (`Last 24h`, `Last 7 days`, `Unread only`) / clear it |
+| `f` / `Ctrl+f` | In an article list: apply a quick filter (`Last 24h`, `Last 7 days`, `Unread only`) / clear it |
 | `A` | Mark the feed read |
 | `o` | Open the article in the browser |
 | `,b` | Open the article in a background browser tab |

@@ -23,6 +23,7 @@ https://antonz.org/index.xml "go" "tech"
 https://eli.thegreenplace.net/feeds/all.atom.xml "go" "tech"
 https://research.swtch.com/feed.atom "go" "tech"
 https://cprss.s3.amazonaws.com/golangweekly.com.xml "go" "tech"
+https://github.com/golang/go/tags.atom "go" "tech" "releases" "~Go releases"
 
 "query:--- TypeScript & JavaScript ---:unread = \"yes\" and unread = \"no\""
 https://cprss.s3.amazonaws.com/javascriptweekly.com.xml "ts" "tech"
