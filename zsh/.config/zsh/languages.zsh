@@ -1,12 +1,12 @@
+# Cross-platform language environment variables and paths
+
 # Go
-export GOPATH="$HOME/.local/share/go"
-export PATH="$GOPATH/bin:$PATH"
+export GOPATH="${XDG_DATA_HOME:-$HOME/.local/share}/go"
+path=("$GOPATH/bin" $path)
 
 # Bun
 export BUN_INSTALL="$HOME/.bun"
+[[ -d "$BUN_INSTALL/bin" ]] && path=("$BUN_INSTALL/bin" $path)
 
 # Flutter
-[ -d "$HOME/.flutter/flutter/bin" ] && export PATH="$HOME/.flutter/flutter/bin:$PATH"
-
-# Ruby (Homebrew on macOS)
-[ -d /opt/homebrew/lib/ruby/gems/4.0.0/bin ] && export PATH="/opt/homebrew/lib/ruby/gems/4.0.0/bin:$PATH"
+[[ -d "$HOME/.flutter/flutter/bin" ]] && path=("$HOME/.flutter/flutter/bin" $path)

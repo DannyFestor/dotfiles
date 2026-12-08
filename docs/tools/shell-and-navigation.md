@@ -5,7 +5,7 @@ Fast Rust-based plugin manager configured declaratively in `~/.config/sheldon/pl
 ```sh
 sheldon lock             # Download/resolve plugins from plugins.toml
 sheldon lock --update    # Update all plugins to latest commits
-sheldon source           # Print Zsh init script (called in ~/.zshrc)
+sheldon source           # Print Zsh init script (cached in ~/.zshrc; reset with `zsh-clear-cache`)
 ```
 
 ## `starship` — Cross-shell prompt
@@ -25,7 +25,7 @@ atuin stats                  # Top commands you run most often
 ```
 
 ## `zoxide` — Smarter `cd`
-Remembers your most-used directories (aliased to `cd` via `zd` in `aliases.zsh`).
+Remembers your most-used directories (`zd` function in `functions.zsh`, aliased to `cd` in `aliases.zsh`).
 ```sh
 cd dotfiles                  # Jump to ~/dotfiles from anywhere
 cd foo bar                   # Jump to directory matching both "foo" and "bar"
