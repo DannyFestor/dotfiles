@@ -26,6 +26,17 @@ zsh-clear-cache() {
   print "Cleared Zsh cache ($cache_dir and .zcompdump*). Restart your shell to rebuild."
 }
 
+# On-demand Proton Pass secret injection for OpenCode CLIs.
+# Defined as functions (not PATH shims) so `whence -p` still resolves the real
+# binaries for `up-all` and `command opencode` bypasses secret injection.
+opencode() {
+  with-secrets -- opencode "$@"
+}
+
+opencode2() {
+  with-secrets -- opencode2 "$@"
+}
+
 # OS- and ownership-aware tool updater (aliased to `update-tooling` in aliases.zsh)
 up-all() {
   local start_all=$EPOCHSECONDS
@@ -63,7 +74,7 @@ up-all() {
     "global" "pnpm"      "pnpm (global)"      "pnpm -g update --latest"
     "global" "npm"       "npm (global)"       "npm -g update"
     "self"   "claude"    "Claude"             "claude upgrade"
-    "self"   "opencode2" "Opencode2"          "opencode2 update"
+    "self"   "opencode2" "Opencode2"          "command opencode2 update"
     "self"   "pi"        "Pi"                 "pi update"
     "self"   "agy"       "Google Antigravity" "agy update"
     "self"   "agent"     "Cursor CLI"         "agent update"

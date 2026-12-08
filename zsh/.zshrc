@@ -7,7 +7,7 @@
 #   5. tools.zsh (tool inits, init cache, lazy completions)
 #   6. functions.zsh
 #   7. aliases.zsh
-#   8. Local/runtime includes (secrets.zsh, theme/current.sh)
+#   8. Local/runtime includes (theme/current.sh)
 #   9. Sheldon plugins (loaded last so zsh-syntax-highlighting wraps widgets cleanly)
 
 zmodload zsh/datetime
@@ -71,7 +71,6 @@ done
 unset _zsh_mod
 
 # 8. Local/runtime includes
-[[ -f "$_zsh_config_dir/secrets.zsh" ]] && source "$_zsh_config_dir/secrets.zsh"
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/theme/current.sh" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/theme/current.sh"
 
 # 9. Zsh plugins via Sheldon (loaded last)

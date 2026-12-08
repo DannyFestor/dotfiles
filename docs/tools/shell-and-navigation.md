@@ -112,3 +112,12 @@ theme-toggle light           # Switch to Catppuccin Latte
 theme-toggle dark            # Switch to Catppuccin Macchiato
 theme-toggle status          # Print current mode
 ```
+
+## `pass-cli` & `with-secrets` — On-demand Proton Pass secret injection
+Secrets are never exported globally into interactive shells or stored in plaintext on disk. `~/.config/zsh/secrets.env` tracks `KEY=pass://<vault>/<item>/<field>` references, and `~/.local/bin/with-secrets` caches resolved values in the OS keyring (macOS Keychain / Linux Secret Service) so launches are instant, offline-capable, and hand the real TTY directly to TUIs via `exec`.
+```sh
+pass-cli login                                    # Authenticate with Proton Pass
+with-secrets --sync                               # Refresh OS keyring cache from Proton Pass
+with-secrets -- env                               # Run a command with default secrets.env
+with-secrets --env-file ./custom.env -- my-cmd    # Override the env reference map
+```
