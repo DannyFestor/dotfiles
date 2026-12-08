@@ -5,30 +5,22 @@ local function has_php_cs_fixer_config(_, ctx)
   return vim.fs.root(ctx.dirname, PHP_CS_FIXER_CONFIGS) ~= nil
 end
 
---- Pint formats Blade through prettier-plugin-blade, which the project must install itself.
 ---@param ctx conform.Context
 local function has_prettier_plugin_blade(_, ctx)
   local node_modules = vim.fs.find("node_modules", { path = ctx.dirname, upward = true, type = "directory" })[1]
   return node_modules ~= nil and vim.uv.fs_stat(vim.fs.joinpath(node_modules, "prettier-plugin-blade")) ~= nil
 end
 
+local function has_twigcs()
+  return vim.fn.executable("twigcs") == 1
+end
+
 return {
   {
     "nvim-treesitter/nvim-treesitter",
     opts = {
-      -- Vim's own indent/php.vim indents PHP more reliably than the Treesitter indent query
       indent = { disable = { "php" } },
       ensure_installed = { "blade" },
-    },
-  },
-
-  {
-    "neovim/nvim-lspconfig",
-    opts = {
-      servers = {
-        html = { filetypes = { "html", "blade" } },
-        cssls = {},
-      },
     },
   },
 
@@ -50,6 +42,7 @@ return {
     "mfussenegger/nvim-lint",
     opts = function(_, opts)
       opts.linters_by_ft.php = { "phpstan" }
+      opts.linters.twigcs = { condition = has_twigcs }
     end,
   },
 

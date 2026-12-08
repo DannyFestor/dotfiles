@@ -1,4 +1,4 @@
-local PICKER_SOURCE = {
+local PICKER_FILTER = {
   hidden = true,
   ignored = true,
   exclude = { ".git", "node_modules", "vendor", "target", ".next", ".nuxt", "dist", "build" },
@@ -10,9 +10,9 @@ return {
     opts = {
       picker = {
         sources = {
-          files = PICKER_SOURCE,
-          explorer = PICKER_SOURCE,
-          grep = PICKER_SOURCE,
+          files = PICKER_FILTER,
+          explorer = PICKER_FILTER,
+          grep = PICKER_FILTER,
         },
       },
     },
