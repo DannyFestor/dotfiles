@@ -24,6 +24,9 @@ __pycache__/
 zsh/.config/zsh/secrets.zsh
 composer/.composer/auth.json
 gh/.config/gh/hosts.yml
+ssh/.ssh/config.d/
+ssh/.ssh/id_*
+ssh/.ssh/known_hosts*
 
 # Tool state & logs
 .serena/

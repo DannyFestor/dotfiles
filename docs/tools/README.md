@@ -11,7 +11,7 @@ Categorized reference for the CLI, TUI, and developer tools in this setup, with 
 - [Terminals & Multiplexers](./terminals-and-multiplexers.md) — `ghostty`, `foot`, `herdr`, `tmux`, `sesh`, `alacritty`, `wezterm`
 - [Editors & AI](./editors-and-ai.md) — `neovim`, `zed`, `VSCode`, `cursor`, `claude`, `opencode`, `t3-code`, `copilot-cli`, `ollama`, `scriberr`
 - [System & Files](./system-and-files.md) — `btop`, `dust`, `duf`, `fastfetch`, `rsync`, `hyperfine`, `tokei`, `watchexec`, `just`, `mole`, `syncthing`
-- [Data, Network & API](./data-network-and-api.md) — `jq` (deep guide), `fx`, `yq`, `xh`, `curl`, `wget`, `aria2`, `posting`, `harlequin`, `tailscale`
+- [Data, Network & API](./data-network-and-api.md) — `jq` (deep guide), `fx`, `yq`, `xh`, `curl`, `wget`, `aria2`, `posting`, `harlequin`, `tailscale`, `ssh`
 - [Media & Docs](./media-and-docs.md) — `ffmpeg`, `yt-dlp`, `imagemagick`, `exiftool`, `poppler`, `glow`, `newsboat`
 - [Newsboat Guide](./newsboat.md) — reading feeds, keys, tags and adding feeds
 - [Dev Runtimes & Services](./dev-runtimes-and-services.md) — `mise`, `php`/`composer`, `pnpm`/`npm`/`bun`, `go`, `uv`, `podman`/`orbstack`/`lazydocker`, `postgresql`, `typesense`, `caddy`/`nginx`, `terraform`

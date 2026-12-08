@@ -151,6 +151,8 @@ PRECREATE_DIRS=(
   "$HOME/.config/zsh"
   "$HOME/.local/bin"
   "$HOME/.local/state"
+  "$HOME/.ssh"
+  "$HOME/.ssh/config.d"
 )
 
 for dir in "${PRECREATE_DIRS[@]}"; do
@@ -178,6 +180,7 @@ COMMON_PACKAGES=(
   nvim
   scripts
   sheldon
+  ssh
   starship
   tmux
   wezterm
@@ -236,6 +239,21 @@ for pkg in "${STOW_PACKAGES[@]}"; do
   fi
 done
 ok "Stow packages linked."
+
+# Enforce OpenSSH-safe permissions on ~/.ssh, ~/.ssh/config.d, and ~/.ssh/config
+log "Ensuring OpenSSH-safe permissions on ~/.ssh..."
+if $DRY_RUN; then
+  echo "[dry-run] mkdir -p \"$HOME/.ssh\" \"$HOME/.ssh/config.d\""
+  echo "[dry-run] chmod 0700 \"$HOME/.ssh\" \"$HOME/.ssh/config.d\""
+  echo "[dry-run] chmod 0600 \"$HOME/.ssh/config\""
+else
+  mkdir -p "$HOME/.ssh" "$HOME/.ssh/config.d"
+  chmod 0700 "$HOME/.ssh" "$HOME/.ssh/config.d"
+  if [[ -e "$HOME/.ssh/config" ]]; then
+    chmod 0600 "$HOME/.ssh/config"
+  fi
+fi
+ok "SSH directory and config permissions verified."
 
 # Helper for OS-specific non-Stow symlinks (VSCode, Cursor, pnpm)
 link_file() {
