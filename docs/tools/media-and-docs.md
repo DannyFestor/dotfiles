@@ -56,26 +56,7 @@ glow docs/tools/                             # Interactive TUI browser for a fol
 ```
 
 ## `newsboat` — Terminal RSS/Atom feed reader
-Configured in `~/.newsboat/config` with Vim keybindings (`j`/`k`/`Ctrl+d`/`Ctrl+u`) and cross-platform browser opening.
-Newsboat never reloads on its own: press `R` to fetch every feed.
+Configured in `~/.newsboat/config` and `~/.newsboat/urls`. See the [Newsboat guide](./newsboat.md) for the keys and the daily routine.
 ```sh
-newsboat                     # Open reader
+newsboat                     # Open reader, then `R` to fetch every feed
 ```
-
-Workflow: start from the query feeds at the top (`Unread (Last 3 Days)`, `Unread: Tech`, `Unread: Hobbies`, `Unread: Releases`).
-Feeds without unread articles are hidden; `l` shows the full list, grouped under `--- Section ---` dividers.
-
-Tags in `~/.newsboat/urls`: each feed has one topic (`php`, `go`, `ts`, `rust`, `sql`, `cli`, `ai`, `gaming`, `japan`, `photo`, `music`, `cycling`), plus `tech` or `hobby`, plus `releases`, `de` or `jp` where they apply.
-
-| Key | Action |
-|-----|--------|
-| `R` / `r` | Reload all feeds / the selected feed |
-| `l` | Show or hide feeds without unread articles |
-| `t` / `Ctrl+t` | Show only feeds with a tag / clear the tag |
-| `f` / `Ctrl+f` | In an article list: apply a quick filter (`Last 24h`, `Last 7 days`, `Unread only`) / clear it |
-| `A` | Mark the feed read |
-| `o` | Open the article in the browser |
-| `,b` | Open the article in a background browser tab |
-| `,y` | Copy the article URL to the clipboard |
-
-Articles older than 30 days expire, and each feed keeps at most 30.
