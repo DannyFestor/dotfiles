@@ -283,19 +283,6 @@ link_file "$DOTFILES_DIR/cursor/keybindings.json" "$CURSOR_DIR/keybindings.json"
 link_file "$DOTFILES_DIR/pnpm/config.yaml"        "$PNPM_DIR/config.yaml"
 ok "OS-specific app configs linked."
 
-# Bootstrap local gitignored secrets.zsh from template if missing
-SECRETS_FILE="$HOME/.config/zsh/secrets.zsh"
-SECRETS_EXAMPLE="$DOTFILES_DIR/zsh/.config/zsh/secrets.zsh.example"
-if [[ ! -f "$SECRETS_FILE" && -f "$SECRETS_EXAMPLE" ]]; then
-  if $DRY_RUN; then
-    echo "[dry-run] cp \"$SECRETS_EXAMPLE\" \"$SECRETS_FILE\" && chmod 600 \"$SECRETS_FILE\""
-  else
-    cp "$SECRETS_EXAMPLE" "$SECRETS_FILE"
-    chmod 600 "$SECRETS_FILE"
-  fi
-  warn "Created $SECRETS_FILE from template — remember to fill in your API keys!"
-fi
-
 # Initialize CLI/TUI theme state if not set yet
 if [[ ! -f "$HOME/.config/theme/mode" && -x "$HOME/.local/bin/theme-toggle" ]]; then
   if $DRY_RUN; then

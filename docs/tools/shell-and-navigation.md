@@ -112,3 +112,12 @@ theme-toggle light           # Switch to Catppuccin Latte
 theme-toggle dark            # Switch to Catppuccin Macchiato
 theme-toggle status          # Print current mode
 ```
+
+## `pass-cli` & `with-secrets` — On-demand Proton Pass secret injection
+Secrets are never exported globally into interactive shells. Instead, `~/.config/zsh/secrets.env` tracks `KEY=pass://<vault>/<item>/<field>` references, and `~/.local/bin/with-secrets` injects them into a single subprocess via `pass-cli run --no-masking`.
+```sh
+pass-cli login                                    # Authenticate with Proton Pass
+pass-cli info                                     # Check active session
+with-secrets -- env                               # Run a command with default secrets.env
+with-secrets --env-file ./custom.env -- my-cmd    # Override the env reference map
+```

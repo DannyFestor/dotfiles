@@ -12,6 +12,7 @@ tap "typesense/tap"
 
 # Core dotfiles & shell
 brew "atuin"
+brew "proton-pass-cli"
 brew "sheldon"
 brew "starship"
 brew "stow"

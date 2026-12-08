@@ -63,5 +63,6 @@ yt-dlp
 [aur]
 # flockphp-bin  # Blocked on AUR registration (flock-php/flock#128); see docs/tools/omarchy-php-stack.md
 fx-bin
+proton-pass-cli-bin
 sesh-bin
 sheldon

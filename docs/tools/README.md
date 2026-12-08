@@ -6,7 +6,7 @@ Categorized reference for the CLI, TUI, and developer tools in this setup, with 
 
 ## Categories
 
-- [Shell & Navigation](./shell-and-navigation.md) — `sheldon`, `starship`, `atuin`, `zoxide`, `fzf`, `eza`, `fd`, `ripgrep`, `bat`, `yazi`, `tealdeer`, `stow`, `theme-toggle`
+- [Shell & Navigation](./shell-and-navigation.md) — `sheldon`, `starship`, `atuin`, `zoxide`, `fzf`, `eza`, `fd`, `ripgrep`, `bat`, `yazi`, `tealdeer`, `stow`, `theme-toggle`, `pass-cli`, `with-secrets`
 - [Git & GitHub](./git-and-github.md) — `git`, `delta`, `diff-so-fancy`, `lazygit`, `gh`, `gh-dash`, `git-filter-repo`, `prune-merged-worktrees`
 - [Terminals & Multiplexers](./terminals-and-multiplexers.md) — `ghostty`, `foot`, `herdr`, `tmux`, `sesh`, `alacritty`, `wezterm`
 - [Editors & AI](./editors-and-ai.md) — `neovim`, `zed`, `VSCode`, `cursor`, `claude`, `opencode`, `t3-code`, `copilot-cli`, `ollama`, `scriberr`
