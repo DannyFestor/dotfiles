@@ -95,3 +95,16 @@ aria2c -x 8 -s 8 https://example.com/big.zip # Multi-connection accelerated down
 tailscale status             # See all connected devices (Mac, Omarchy PC, servers)
 tailscale ping omarchy       # Check direct vs relay latency
 ```
+
+## `ssh` — Portable OpenSSH config (`~/.ssh/config`)
+Managed by the `ssh` Stow package (`ssh/.ssh/config`) with cross-platform `Host *` defaults (`AddKeysToAgent`, `UseKeychain` via `IgnoreUnknown`, and keepalives) and `Include config.d/*` placed **above** `Host *` so per-host entries win under OpenSSH's first-match-wins rules.
+
+- **Private & work hosts:** Keep machine-specific or sensitive host blocks untracked in `~/.ssh/config.d/` (for example `~/.ssh/config.d/work` with `0600` permissions). `./install` pre-creates `~/.ssh/config.d` and enforces `0700` on `~/.ssh` and `~/.ssh/config.d` plus `0600` on `~/.ssh/config`.
+- **Migrating an existing config:** If `./install` backed up a previous `~/.ssh/config` to `~/.ssh/config.pre-dotfiles.bak`, move your host blocks into `~/.ssh/config.d/` (for example `~/.ssh/config.d/local`), verify with `ssh -G <host>`, and remove the `.bak` file once satisfied.
+```sh
+# Inspect the effective SSH settings for any host
+ssh -G example.com | grep -E '^(hostname|user|addkeystoagent|serveralive)'
+
+# Move backed-up host definitions into config.d/ (after removing duplicate Host * defaults)
+cp ~/.ssh/config.pre-dotfiles.bak ~/.ssh/config.d/local && chmod 600 ~/.ssh/config.d/local
+```
