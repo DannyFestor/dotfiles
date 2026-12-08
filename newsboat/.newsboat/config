@@ -1,11 +1,47 @@
 # Open links in the OS default browser (macOS `open`, Linux `xdg-open`)
 browser "sh -c 'command -v open >/dev/null && open \"$1\" || xdg-open \"$1\"' -- %u"
 
+# Backlog: keep 30 articles per feed, drop anything older than 30 days.
+# Read articles stay searchable until they expire.
+max-items 30
+keep-articles-days 30
+delete-read-articles-on-quit no
+
+# Reload only on demand (`R`), fetching feeds in parallel
+refresh-on-startup no
+auto-reload no
+reload-threads 10
+prepopulate-query-feeds yes
+
+# Feed list: hide feeds without unread articles (`l` toggles), keep the urls order
+show-read-feeds no
+feed-sort-order none
+# Newest first: Newsboat reverses date directions, so `date-asc` lists the newest article on top
+article-sort-order date-asc
+confirm-mark-feed-read no
+goto-next-feed no
+
+# Article list: show the source feed in query feeds
+articlelist-format "%4i %f %D  %?T?%-20T  ?%t"
+
+# Reading
+text-width 90
+scrolloff 5
+
+# Quick filters (`f`)
+define-filter "Last 24h" "age < 1"
+define-filter "Last 7 days" "age < 7"
+define-filter "Unread only" "unread = \"yes\""
+
 # Vim-style navigation
 bind k everywhere up
 bind j everywhere down
 bind <C-d> everywhere pagedown
 bind <C-u> everywhere pageup
+
+# Macros (`,` prefix). Each swaps the browser command, runs it, then restores the default above.
+macro b set browser "sh -c 'command -v open >/dev/null && open -g \"$1\" || xdg-open \"$1\"' -- %u"; open-in-browser-noninteractively; set browser "sh -c 'command -v open >/dev/null && open \"$1\" || xdg-open \"$1\"' -- %u" -- "Open in a background browser tab"
+macro y set browser "sh -c 'if command -v pbcopy >/dev/null; then printf %s \"$1\" | pbcopy; elif command -v wl-copy >/dev/null; then printf %s \"$1\" | wl-copy; else printf %s \"$1\" | xclip -selection clipboard; fi' -- %u"; open-in-browser-noninteractively; set browser "sh -c 'command -v open >/dev/null && open \"$1\" || xdg-open \"$1\"' -- %u" -- "Yank the URL to the clipboard"
 
 # Color scheme
 include ~/.newsboat/dark
