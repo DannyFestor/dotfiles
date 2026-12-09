@@ -33,7 +33,7 @@ sketchybar --bar \
 default=(
   padding_left=3
   padding_right=3
-  icon.font="JetBrainsMonoNL Nerd Font Mono:Bold:12.0"
+  icon.font="JetBrainsMonoNL Nerd Font Mono:Bold:14.0"
   label.font="JetBrainsMonoNL Nerd Font Mono:Bold:11.0"
   icon.color="$TEXT"
   label.color="$TEXT"
@@ -71,6 +71,17 @@ popup_button=(
   script="$PLUGIN_DIR/popup_hover.sh $SURFACE0"
 )
 
+icon_pill=(
+  icon.font="JetBrainsMonoNL Nerd Font Mono:Bold:15.0"
+  icon.align=center
+  icon.width=26
+  icon.padding_left=0
+  icon.padding_right=0
+  label.drawing=off
+  label.padding_left=0
+  label.padding_right=0
+)
+
 add_popup_button() {
   local name="$1"
   local parent="$2"
@@ -94,6 +105,8 @@ sketchybar --add item aerospace_mode left \
   --subscribe aerospace_mode aerospace_mode_change mouse.clicked mouse.exited.global \
   --set aerospace_mode \
     icon="" \
+    icon.font="JetBrainsMonoNL Nerd Font Mono:Bold:15.0" \
+    icon.align=center \
     icon.padding_left=7 \
     icon.padding_right=7 \
     label.drawing=off \
@@ -288,12 +301,10 @@ add_popup_button battery.settings popup.battery width=220 icon="" icon.color=
 sketchybar --add item wifi right \
   --subscribe wifi wifi_change mouse.clicked mouse.exited.global \
   --set wifi \
+    "${icon_pill[@]}" \
     background.color="$TEAL" \
     icon="" \
     icon.color="$PILL_FG" \
-    icon.padding_left=7 \
-    icon.padding_right=7 \
-    label.drawing=off \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/wifi.sh"
@@ -308,12 +319,10 @@ add_popup_button wifi.settings popup.wifi width=250 icon="" icon.color="$BLUE
 sketchybar --add item bluetooth right \
   --subscribe bluetooth mouse.clicked mouse.exited.global \
   --set bluetooth \
+    "${icon_pill[@]}" \
     background.color="$SAPPHIRE" \
     icon="" \
     icon.color="$PILL_FG" \
-    icon.padding_left=7 \
-    icon.padding_right=7 \
-    label.drawing=off \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/bluetooth.sh"
@@ -328,12 +337,10 @@ add_popup_button bluetooth.settings popup.bluetooth width=250 icon="" icon.co
 sketchybar --add item volume right \
   --subscribe volume volume_change mouse.clicked mouse.exited.global \
   --set volume \
+    "${icon_pill[@]}" \
     background.color="$PEACH" \
     icon="" \
     icon.color="$PILL_FG" \
-    icon.padding_left=7 \
-    icon.padding_right=7 \
-    label.drawing=off \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/volume.sh"
@@ -350,12 +357,10 @@ add_popup_button volume.settings popup.volume width=240 icon="" icon.color="$
 sketchybar --add item mic right \
   --subscribe mic mouse.clicked mouse.exited.global \
   --set mic \
+    "${icon_pill[@]}" \
     background.color="$PINK" \
     icon="" \
     icon.color="$PILL_FG" \
-    icon.padding_left=7 \
-    icon.padding_right=7 \
-    label.drawing=off \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/mic.sh"
@@ -383,12 +388,10 @@ sketchybar --add item input_source right \
 sketchybar --add item vpn right \
   --subscribe vpn mouse.clicked mouse.exited.global \
   --set vpn \
+    "${icon_pill[@]}" \
     background.color="$SURFACE0" \
     icon="" \
     icon.color="$SUBTEXT0" \
-    icon.padding_left=7 \
-    icon.padding_right=7 \
-    label.drawing=off \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/vpn.sh"
