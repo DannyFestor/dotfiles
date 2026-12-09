@@ -1,18 +1,15 @@
-#!/usr/bin/env bash
-# popup_hover.sh — highlight clickable popup rows on hover.
-
-CONFIG_DIR="${CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/sketchybar}"
-# shellcheck source=/dev/null
-source "$CONFIG_DIR/colors.sh"
+#!/bin/sh
+# popup_hover.sh — ultra-lightweight hover highlight (zero file I/O, zero forks).
+# Usage: popup_hover.sh <highlight_color>
 
 case "${SENDER:-}" in
   mouse.entered)
-    sketchybar --set "$NAME" \
+    exec sketchybar --set "$NAME" \
       background.drawing=on \
-      background.color="$SURFACE0" \
+      background.color="${1:-0xff363a4f}" \
       background.corner_radius=5
     ;;
   mouse.exited)
-    sketchybar --set "$NAME" background.drawing=off
+    exec sketchybar --set "$NAME" background.drawing=off
     ;;
 esac

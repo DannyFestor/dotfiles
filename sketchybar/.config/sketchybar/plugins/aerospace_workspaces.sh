@@ -30,15 +30,15 @@ while IFS='|' read -r ws app; do
   case "$ws" in
     [1-9])
       WS_HAS_WIN[$ws]=1
-      icon="$(app_icon "$app")"
+      resolve_app_icon "$app"
       current="${WS_ICONS[$ws]}"
       case " $current " in
-        *" $icon "*) ;; # already included
+        *" $APP_ICON "*) ;; # already included
         *)
           if [ -z "$current" ]; then
-            WS_ICONS[$ws]="$icon"
+            WS_ICONS[$ws]="$APP_ICON"
           else
-            WS_ICONS[$ws]="$current $icon"
+            WS_ICONS[$ws]="$current $APP_ICON"
           fi
           ;;
       esac

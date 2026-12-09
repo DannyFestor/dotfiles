@@ -22,11 +22,11 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 # Do not automatically unhide apps hidden via Cmd+H
 automatically-unhide-macos-hidden-apps = false
 
-# Notify SketchyBar whenever the active workspace changes
+# Notify SketchyBar whenever the active workspace changes (direct exec, no bash wrapper)
 exec-on-workspace-change = [
-  '/bin/bash',
-  '-c',
-  'command -v sketchybar >/dev/null 2>&1 && sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$AEROSPACE_FOCUSED_WORKSPACE" || true',
+  '/opt/homebrew/bin/sketchybar',
+  '--trigger',
+  'aerospace_workspace_change',
 ]
 
 # Ensure Homebrew binaries (sketchybar, etc.) are on PATH for hooks

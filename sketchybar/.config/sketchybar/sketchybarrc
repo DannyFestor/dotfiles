@@ -49,7 +49,7 @@ default=(
   popup.background.border_color="$SURFACE1"
   popup.background.border_width=2
   popup.background.corner_radius=8
-  popup.blur_radius=20
+  popup.blur_radius=0
   popup.y_offset=4
 )
 sketchybar --default "${default[@]}"
@@ -68,7 +68,7 @@ popup_item=(
 
 popup_button=(
   "${popup_item[@]}"
-  script="$PLUGIN_DIR/popup_hover.sh"
+  script="$PLUGIN_DIR/popup_hover.sh $SURFACE0"
 )
 
 add_popup_button() {
@@ -183,7 +183,7 @@ sketchybar --add item media center \
     icon.color="$MAUVE" \
     label.color="$TEXT" \
     popup.align=center \
-    update_freq=3 \
+    update_freq=5 \
     script="$PLUGIN_DIR/media.sh"
 
 sketchybar \
@@ -246,7 +246,7 @@ sketchybar --add item clock right \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     popup.align=right \
-    update_freq=10 \
+    update_freq=30 \
     script="$PLUGIN_DIR/clock.sh"
 
 sketchybar \
@@ -293,7 +293,7 @@ sketchybar --add item wifi right \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     popup.align=right \
-    update_freq=30 \
+    update_freq=60 \
     script="$PLUGIN_DIR/wifi.sh"
 
 sketchybar \
@@ -311,7 +311,7 @@ sketchybar --add item bluetooth right \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     popup.align=right \
-    update_freq=30 \
+    update_freq=60 \
     script="$PLUGIN_DIR/bluetooth.sh"
 
 sketchybar \
@@ -329,7 +329,7 @@ sketchybar --add item volume right \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     popup.align=right \
-    update_freq=30 \
+    update_freq=60 \
     script="$PLUGIN_DIR/volume.sh"
 
 sketchybar \
@@ -349,7 +349,7 @@ sketchybar --add item mic right \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     popup.align=right \
-    update_freq=30 \
+    update_freq=60 \
     script="$PLUGIN_DIR/mic.sh"
 
 sketchybar \
@@ -368,7 +368,7 @@ sketchybar --add item input_source right \
     icon="" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
-    update_freq=10 \
+    update_freq=0 \
     script="$PLUGIN_DIR/input_source.sh" \
     click_script='open "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"'
 
@@ -381,7 +381,7 @@ sketchybar --add item vpn right \
     label="VPN" \
     label.color="$SUBTEXT0" \
     popup.align=right \
-    update_freq=30 \
+    update_freq=60 \
     script="$PLUGIN_DIR/vpn.sh"
 
 sketchybar \
@@ -421,7 +421,7 @@ sketchybar --add item badges right \
     label.padding_left=7 \
     label.padding_right=7 \
     popup.align=right \
-    update_freq=10 \
+    update_freq=20 \
     script="$PLUGIN_DIR/badges.sh"
 
 for idx in 0 1 2 3 4; do
