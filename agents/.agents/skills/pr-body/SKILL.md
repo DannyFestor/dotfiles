@@ -3,7 +3,7 @@ name: pr-body
 description: "Use when writing a PR body."
 ---
 
-When the repo has its own PR template (`.github/pull_request_template.md`), or the project's notes name a PR body shape, that shape wins over this one. Otherwise use this template for writing the PR body:
+When the project's notes name a PR body shape, that shape wins over this one. Otherwise use this template for writing the PR body. When the repo has its own PR template (`.github/pull_request_template.md`), keep this shape and add that template's checklists after Checks, each under its own heading, ticked or explained as the template asks:
 
 ```markdown
 ## Summary
