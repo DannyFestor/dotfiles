@@ -158,17 +158,43 @@ sketchybar --add item front_app left \
     script="$PLUGIN_DIR/front_app.sh"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# CENTER — Media (universal via media-control) & Weather (3-day forecast popup)
+# CENTER — Media (mini-player popup w/ artwork) & Weather (3-day forecast popup)
 # ──────────────────────────────────────────────────────────────────────────────
 sketchybar --add item media center \
-  --subscribe media mouse.clicked \
+  --subscribe media mouse.clicked mouse.exited.global \
   --set media \
     drawing=off \
     background.color="$SURFACE0" \
     icon.color="$MAUVE" \
     label.color="$TEXT" \
+    popup.align=center \
     update_freq=3 \
     script="$PLUGIN_DIR/media.sh"
+
+sketchybar \
+  --add item media.art popup.media \
+  --set media.art \
+    drawing=off \
+    icon.drawing=off \
+    label.drawing=off \
+    background.drawing=on \
+    background.height=110 \
+    width=110 \
+    padding_left=10 \
+    padding_right=10 \
+  --add item media.title popup.media \
+  --set media.title "${popup_item[@]}" icon="" icon.color="$MAUVE" label="—" \
+  --add item media.artist popup.media \
+  --set media.artist "${popup_item[@]}" icon="" icon.color="$SUBTEXT0" label.color="$SUBTEXT0" label="—" \
+  --add item media.prev popup.media \
+  --set media.prev "${popup_item[@]}" icon="" icon.color="$BLUE" label="Previous" \
+    click_script="$PLUGIN_DIR/media.sh prev" \
+  --add item media.play popup.media \
+  --set media.play "${popup_item[@]}" icon="" icon.color="$GREEN" label="Play / Pause" \
+    click_script="$PLUGIN_DIR/media.sh playpause" \
+  --add item media.next popup.media \
+  --set media.next "${popup_item[@]}" icon="" icon.color="$BLUE" label="Next" \
+    click_script="$PLUGIN_DIR/media.sh next"
 
 sketchybar --add item weather center \
   --subscribe weather mouse.clicked mouse.exited.global \
@@ -290,8 +316,13 @@ sketchybar --add item volume right \
     script="$PLUGIN_DIR/volume.sh"
 
 sketchybar \
-  --add item volume.device popup.volume --set volume.device "${popup_item[@]}" icon="" label="Output: —" \
-  --add item volume.mute popup.volume --set volume.mute "${popup_item[@]}" icon="" label="Mute Output" \
+  --add item volume.header popup.volume --set volume.header "${popup_item[@]}" icon="" icon.color="$PEACH" label="Output Devices"
+for idx in 0 1 2 3 4 5; do
+  sketchybar --add item "volume.dev$idx" popup.volume \
+    --set "volume.dev$idx" "${popup_item[@]}" drawing=off
+done
+sketchybar \
+  --add item volume.mute popup.volume --set volume.mute "${popup_item[@]}" icon="" label="Mute Output" drawing=off \
   --add item volume.settings popup.volume --set volume.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Sound Settings" \
     click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set volume popup.drawing=off'
 
@@ -307,8 +338,13 @@ sketchybar --add item mic right \
     script="$PLUGIN_DIR/mic.sh"
 
 sketchybar \
-  --add item mic.device popup.mic --set mic.device "${popup_item[@]}" icon="" label="Input: —" \
-  --add item mic.toggle popup.mic --set mic.toggle "${popup_item[@]}" icon="" label="Mute Mic" \
+  --add item mic.header popup.mic --set mic.header "${popup_item[@]}" icon="" icon.color="$PINK" label="Input Devices"
+for idx in 0 1 2 3 4 5; do
+  sketchybar --add item "mic.dev$idx" popup.mic \
+    --set "mic.dev$idx" "${popup_item[@]}" drawing=off
+done
+sketchybar \
+  --add item mic.toggle popup.mic --set mic.toggle "${popup_item[@]}" icon="" label="Mute Mic" drawing=off \
   --add item mic.settings popup.mic --set mic.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Sound Settings" \
     click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set mic popup.drawing=off'
 
@@ -362,6 +398,24 @@ done
 sketchybar --add item github.open popup.github \
   --set github.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open github.com/notifications" \
     click_script='open "https://github.com/notifications"; sketchybar --set github popup.drawing=off'
+
+sketchybar --add item badges right \
+  --subscribe badges mouse.clicked mouse.exited.global \
+  --set badges \
+    drawing=off \
+    background.color="$RED" \
+    icon.drawing=off \
+    label.color="$PILL_FG" \
+    label.padding_left=7 \
+    label.padding_right=7 \
+    popup.align=right \
+    update_freq=10 \
+    script="$PLUGIN_DIR/badges.sh"
+
+for idx in 0 1 2 3 4; do
+  sketchybar --add item "badges.item$idx" popup.badges \
+    --set "badges.item$idx" "${popup_item[@]}" icon="" icon.color="$RED" drawing=off
+done
 
 # Trigger initial render for all items and AeroSpace workspaces
 sketchybar --update
