@@ -2,6 +2,8 @@
 # Docs: https://nikitabobko.github.io/AeroSpace/guide
 # Keybindings: Opt (Alt) as WM modifier, safe on both JIS and ANSI keyboards.
 
+config-version = 2
+
 # Keep opt-in while on trial; manage lifecycle with `macos-wm start|stop|status`
 start-at-login = false
 
@@ -20,19 +22,19 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 # Do not automatically unhide apps hidden via Cmd+H
 automatically-unhide-macos-hidden-apps = false
 
-# Ensure Homebrew binaries (sketchybar, etc.) are on PATH for hooks
-[exec]
-inherit-env-vars = true
-
-[exec.env-vars]
-PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
-
 # Notify SketchyBar whenever the active workspace changes
 exec-on-workspace-change = [
   '/bin/bash',
   '-c',
   'command -v sketchybar >/dev/null 2>&1 && sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$AEROSPACE_FOCUSED_WORKSPACE" || true',
 ]
+
+# Ensure Homebrew binaries (sketchybar, etc.) are on PATH for hooks
+[exec]
+inherit-env-vars = true
+
+[exec.env-vars]
+PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
 
 [key-mapping]
 preset = 'qwerty'
