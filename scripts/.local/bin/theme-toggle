@@ -75,14 +75,15 @@ EOF
   fi
 
   if [[ "$(uname -s)" == "Darwin" ]]; then
-    if command -v sketchybar >/dev/null 2>&1 && pgrep -x sketchybar >/dev/null 2>&1; then
-      sketchybar --reload >/dev/null 2>&1 || true
+    local mac_path="/opt/homebrew/bin:/usr/local/bin:$PATH"
+    if PATH="$mac_path" command -v sketchybar >/dev/null 2>&1 && pgrep -x sketchybar >/dev/null 2>&1; then
+      PATH="$mac_path" sketchybar --reload >/dev/null 2>&1 || true
     fi
 
-    if command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1; then
+    if PATH="$mac_path" command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1; then
       local borders_rc="${XDG_CONFIG_HOME:-$HOME/.config}/borders/bordersrc"
       if [[ -x "$borders_rc" ]]; then
-        "$borders_rc" >/dev/null 2>&1 || true
+        PATH="$mac_path" "$borders_rc" >/dev/null 2>&1 || true
       fi
     fi
   fi

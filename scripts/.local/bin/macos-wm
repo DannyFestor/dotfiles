@@ -60,8 +60,11 @@ start_stack() {
       sketchybar --reload >/dev/null 2>&1 || true
       echo "[ok] Reloaded SketchyBar"
     elif command -v brew >/dev/null 2>&1; then
-      brew services start sketchybar >/dev/null 2>&1 || true
-      echo "[ok] Started SketchyBar"
+      if brew services start sketchybar >/dev/null 2>&1; then
+        echo "[ok] Started SketchyBar"
+      else
+        echo "[warn] Failed to start SketchyBar via brew services"
+      fi
     else
       sketchybar >/dev/null 2>&1 &
       echo "[ok] Started SketchyBar"
@@ -77,8 +80,11 @@ start_stack() {
       [[ -x "$borders_rc" ]] && "$borders_rc" >/dev/null 2>&1 || true
       echo "[ok] Updated JankyBorders"
     elif command -v brew >/dev/null 2>&1; then
-      brew services start borders >/dev/null 2>&1 || true
-      echo "[ok] Started JankyBorders"
+      if brew services start borders >/dev/null 2>&1; then
+        echo "[ok] Started JankyBorders"
+      else
+        echo "[warn] Failed to start JankyBorders via brew services"
+      fi
     elif [[ -x "$borders_rc" ]]; then
       "$borders_rc" >/dev/null 2>&1 &
       echo "[ok] Started JankyBorders"
@@ -88,8 +94,21 @@ start_stack() {
   fi
 }
 
+stop_brew_service() {
+  local svc="$1"
+  local label="$2"
+  if brew_service_started "$svc"; then
+    brew services stop "$svc" >/dev/null 2>&1 || true
+    echo "[ok] Stopped $label"
+  elif is_running "$svc"; then
+    pkill -x "$svc" >/dev/null 2>&1 || true
+    echo "[ok] Stopped $label"
+  else
+    echo "[ok] $label already stopped"
+  fi
+}
+
 stop_stack() {
-  # 1. AeroSpace
   if is_running "AeroSpace"; then
     osascript -e 'tell application "AeroSpace" to quit' >/dev/null 2>&1 || pkill -x AeroSpace >/dev/null 2>&1 || true
     echo "[ok] Stopped AeroSpace"
@@ -97,27 +116,21 @@ stop_stack() {
     echo "[ok] AeroSpace already stopped"
   fi
 
-  # 2. SketchyBar
-  if brew_service_started "sketchybar"; then
-    brew services stop sketchybar >/dev/null 2>&1 || true
-    echo "[ok] Stopped SketchyBar"
-  elif is_running "sketchybar"; then
-    pkill -x sketchybar >/dev/null 2>&1 || true
-    echo "[ok] Stopped SketchyBar"
-  else
-    echo "[ok] SketchyBar already stopped"
-  fi
+  stop_brew_service "sketchybar" "SketchyBar"
+  stop_brew_service "borders" "JankyBorders"
+}
 
-  # 3. JankyBorders
-  if brew_service_started "borders"; then
-    brew services stop borders >/dev/null 2>&1 || true
-    echo "[ok] Stopped JankyBorders"
-  elif is_running "borders"; then
-    pkill -x borders >/dev/null 2>&1 || true
-    echo "[ok] Stopped JankyBorders"
-  else
-    echo "[ok] JankyBorders already stopped"
+print_status() {
+  local label="$1"
+  local installed="$2"
+  local proc="$3"
+  local state="stopped"
+  if [[ "$installed" != "true" ]]; then
+    state="not installed"
+  elif is_running "$proc"; then
+    state="running"
   fi
+  printf '%-14s%s\n' "${label}:" "$state"
 }
 
 show_status() {
@@ -125,31 +138,15 @@ show_status() {
   local theme="dark"
   [[ -f "$state_file" ]] && theme="$(tr -d '[:space:]' < "$state_file")"
 
-  if ! is_aerospace_installed; then
-    echo "AeroSpace:    not installed"
-  elif is_running "AeroSpace"; then
-    echo "AeroSpace:    running"
-  else
-    echo "AeroSpace:    stopped"
-  fi
+  local has_aerospace="false" has_sketchybar="false" has_borders="false"
+  is_aerospace_installed && has_aerospace="true"
+  command -v sketchybar >/dev/null 2>&1 && has_sketchybar="true"
+  command -v borders >/dev/null 2>&1 && has_borders="true"
 
-  if ! command -v sketchybar >/dev/null 2>&1; then
-    echo "SketchyBar:   not installed"
-  elif is_running "sketchybar"; then
-    echo "SketchyBar:   running"
-  else
-    echo "SketchyBar:   stopped"
-  fi
-
-  if ! command -v borders >/dev/null 2>&1; then
-    echo "JankyBorders: not installed"
-  elif is_running "borders"; then
-    echo "JankyBorders: running"
-  else
-    echo "JankyBorders: stopped"
-  fi
-
-  echo "Theme mode:   $theme"
+  print_status "AeroSpace" "$has_aerospace" "AeroSpace"
+  print_status "SketchyBar" "$has_sketchybar" "sketchybar"
+  print_status "JankyBorders" "$has_borders" "borders"
+  printf '%-14s%s\n' "Theme mode:" "$theme"
 }
 
 case "${1:-}" in

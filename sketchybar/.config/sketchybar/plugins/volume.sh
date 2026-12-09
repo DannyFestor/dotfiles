@@ -11,11 +11,10 @@ fi
 
 if [ "${SENDER:-}" = "volume_change" ] && [[ "${INFO:-}" =~ ^[0-9]+$ ]]; then
   VOLUME="$INFO"
-  MUTED="$(osascript -e 'output muted of (get volume settings)' 2>/dev/null || echo false)"
 else
   VOLUME="$(osascript -e 'output volume of (get volume settings)' 2>/dev/null || echo 0)"
-  MUTED="$(osascript -e 'output muted of (get volume settings)' 2>/dev/null || echo false)"
 fi
+MUTED="$(osascript -e 'output muted of (get volume settings)' 2>/dev/null || echo false)"
 
 if ! [[ "$VOLUME" =~ ^[0-9]+$ ]]; then
   VOLUME=0
