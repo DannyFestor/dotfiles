@@ -5,6 +5,7 @@
 tap "anomalyco/tap"
 tap "felixkratz/formulae"
 tap "hashicorp/tap"
+tap "nikitabobko/tap"
 tap "shivammathur/extensions"
 tap "shivammathur/php"
 tap "tweakphp/tap"
@@ -92,11 +93,11 @@ brew "wget"
 brew "yt-dlp"
 
 # macOS UI / window management
+brew "felixkratz/formulae/borders"
 brew "felixkratz/formulae/sketchybar"
 
 # Casks (macOS apps)
 cask "copilot-cli"
-cask "flashspace"
 cask "fluidvoice"
 cask "ghostty"
 cask "helium-browser"
@@ -104,6 +105,7 @@ cask "hiddenbar"
 cask "itsycal"
 cask "karabiner-elements"
 cask "mos"
+cask "nikitabobko/tap/aerospace"
 cask "orbstack"
 cask "podman-desktop"
 cask "qbittorrent"

@@ -190,7 +190,8 @@ COMMON_PACKAGES=(
 )
 
 MACOS_PACKAGES=(
-  flashspace
+  aerospace
+  borders
   karabiner
   sketchybar
 )

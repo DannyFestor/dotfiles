@@ -1,131 +1,182 @@
 #!/usr/bin/env bash
-# SketchyBar — Catppuccin Macchiato (Omarchy pill aesthetic)
-# Design: docs/superpowers/specs/2026-07-24-sketchybar-catppuccin-design.md
+# SketchyBar — Omarchy rounded-pill aesthetic with Catppuccin Macchiato / Latte
+# Reads ~/.config/theme/mode via colors.sh and reloads live via `theme-toggle`.
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Palette (Catppuccin Macchiato, sketchybar ARGB 0xAARRGGBB)
-# ──────────────────────────────────────────────────────────────────────────────
-BAR_BG=0xd91e2030
-MANTLE=0xff1e2030
-SURFACE0=0xff363a4f
-SUBTEXT0=0xffa5adc6
-TEXT=0xffcad3f5
-MAUVE=0xffc6a0f6
-BLUE=0xff8aadf4
-RED=0xffed8796
-GREEN=0xff8bd5ca
-PEACH=0xfff5a97f
-YELLOW=0xffeed99f
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Plugin dir
-# ──────────────────────────────────────────────────────────────────────────────
+CONFIG_DIR="${CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/sketchybar}"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
-FLASHSPACE="/Applications/FlashSpace.app/Contents/Resources/flashspace"
+
+# shellcheck source=/dev/null
+source "$CONFIG_DIR/colors.sh"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Bar appearance
+# Bar appearance (topmost=off keeps native macOS menu bar hover access)
 # ──────────────────────────────────────────────────────────────────────────────
-sketchybar --bar position=top \
-                height=32 \
-                blur_radius=10 \
-                color=$BAR_BG \
-                margin=0 \
-                corner_radius=0 \
-                border_width=0 \
-                padding_left=5 \
-                padding_right=5 \
-                topmost=off \
-                sticky=off \
-                font_smoothing=on
+sketchybar --bar \
+  position=top \
+  height=32 \
+  blur_radius=10 \
+  color="$BAR_BG" \
+  margin=0 \
+  corner_radius=0 \
+  border_width=0 \
+  padding_left=6 \
+  padding_right=6 \
+  topmost=off \
+  sticky=off \
+  font_smoothing=on
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Default item properties — inherit by every item unless overridden
+# Default item properties (Omarchy pill styling)
 # ──────────────────────────────────────────────────────────────────────────────
 default=(
-  padding_left=2
-  padding_right=2
+  padding_left=3
+  padding_right=3
   icon.font="JetBrainsMonoNL Nerd Font Mono:Bold:12.0"
   label.font="JetBrainsMonoNL Nerd Font Mono:Bold:11.0"
-  icon.color=$TEXT
-  label.color=$TEXT
+  icon.color="$TEXT"
+  label.color="$TEXT"
   icon.padding_left=6
-  icon.padding_right=6
-  label.padding_left=6
+  icon.padding_right=4
+  label.padding_left=2
   label.padding_right=6
   background.corner_radius=5
   background.height=22
   background.drawing=on
+  background.color="$SURFACE0"
 )
 sketchybar --default "${default[@]}"
 
-# Items are declared in subsequent tasks. See file layout in the design spec.
-
 # ──────────────────────────────────────────────────────────────────────────────
-# LEFT — FlashSpace workspace row
+# LEFT — AeroSpace dynamic workspaces (1..9, only populated + focused shown)
 # ──────────────────────────────────────────────────────────────────────────────
-# Read workspace names into an array (one per line, preserving spaces)
-WORKSPACE_NAMES=()
-while IFS= read -r line; do
-  [ -n "$line" ] && WORKSPACE_NAMES+=("$line")
-done < <($FLASHSPACE list-workspaces)
+sketchybar --add event aerospace_workspace_change
 
-for i in "${!WORKSPACE_NAMES[@]}"; do
-  sid=$((i + 1))
-  name="${WORKSPACE_NAMES[i]}"
-  sketchybar --add item workspace.$i left \
-              --set workspace.$i \
-                icon="$sid" \
-                icon.color=$MANTLE \
-                label.drawing=off \
-                background.color=$SURFACE0 \
-                click_script="$FLASHSPACE workspace --name \"$name\"" \
-                script="$PLUGIN_DIR/workspace.sh \"$name\"" \
-                padding_left=3 padding_right=3
+for sid in 1 2 3 4 5 6 7 8 9; do
+  sketchybar --add item "aerospace.$sid" left \
+    --subscribe "aerospace.$sid" aerospace_workspace_change front_app_switched \
+    --set "aerospace.$sid" \
+      drawing=off \
+      icon="$sid" \
+      icon.padding_left=7 \
+      icon.padding_right=7 \
+      label.drawing=off \
+      background.color="$SURFACE0" \
+      icon.color="$SUBTEXT0" \
+      click_script="aerospace workspace $sid" \
+      script="$PLUGIN_DIR/aerospace.sh $sid"
 done
-sketchybar --add event flashspace_workspace_change
-for i in $(seq 1 "$WORKSPACE_COUNT"); do
-  sketchybar --subscribe workspace.$i flashspace_workspace_change
-done
-# Recolor pills once on boot — workspace.sh re-queries FlashSpace for the active one
-sketchybar --trigger flashspace_workspace_change
 
 # ──────────────────────────────────────────────────────────────────────────────
-# LEFT — Front app name (display only, no pill)
+# LEFT — Frontmost application name (display only, no pill)
 # ──────────────────────────────────────────────────────────────────────────────
 sketchybar --add item front_app left \
-           --set front_app \
-             icon.drawing=off \
-             label.color=$TEXT \
-             background.drawing=off \
-             label.padding_left=12 \
-             script="$PLUGIN_DIR/front_app.sh" \
-           --subscribe front_app front_app_switched
-# ──────────────────────────────────────────────────────────────────────────────
-# CENTER — Media (now playing)
-# ──────────────────────────────────────────────────────────────────────────────
-sketchybar --add item media center \
-           --set media \
-             background.color=$SURFACE0 \
-             icon.color=$TEXT \
-             label.color=$TEXT \
-             label="—" \
-             padding_left=4 padding_right=4 \
-             update_freq=2 \
-             script="$PLUGIN_DIR/media.sh" \
-             click_script="osascript -e 'tell application \"Spotify\" to playpause'"
+  --subscribe front_app front_app_switched \
+  --set front_app \
+    icon.drawing=off \
+    label.color="$TEXT" \
+    label.padding_left=10 \
+    label.padding_right=4 \
+    background.drawing=off \
+    script="$PLUGIN_DIR/front_app.sh"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# CENTER — Weather (wttr.in, hourly)
+# CENTER — Media (Spotify / Apple Music) & Weather (wttr.in)
 # ──────────────────────────────────────────────────────────────────────────────
+sketchybar --add item media center \
+  --subscribe media mouse.clicked \
+  --set media \
+    drawing=off \
+    background.color="$SURFACE0" \
+    icon.color="$MAUVE" \
+    label.color="$TEXT" \
+    update_freq=3 \
+    script="$PLUGIN_DIR/media.sh"
+
 sketchybar --add item weather center \
-           --set weather \
-             background.color=$YELLOW \
-             icon.color=$MANTLE \
-             label.color=$MANTLE \
-             icon="—" \
-             label="—" \
-             padding_left=4 padding_right=4 \
-             update_freq=3600 \
-             script="$PLUGIN_DIR/weather.sh" \
-             click_script='open "https://wttr.in/?format=3"'
+  --set weather \
+    background.color="$YELLOW" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    icon="—" \
+    label="—°" \
+    update_freq=3600 \
+    script="$PLUGIN_DIR/weather.sh" \
+    click_script='open "https://wttr.in/?format=3"'
+
+# ──────────────────────────────────────────────────────────────────────────────
+# RIGHT — Mic, Volume, Bluetooth, WiFi, Battery, Date (Itsycal), 24h Clock
+# (SketchyBar places right items right-to-left, so clock is added first.)
+# ──────────────────────────────────────────────────────────────────────────────
+sketchybar --add item clock right \
+  --set clock \
+    background.color="$MAUVE" \
+    icon="" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    update_freq=10 \
+    script="$PLUGIN_DIR/clock.sh"
+
+sketchybar --add item date right \
+  --set date \
+    background.color="$BLUE" \
+    icon="" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    update_freq=60 \
+    script="$PLUGIN_DIR/date.sh" \
+    click_script='open itsycal://'
+
+sketchybar --add item battery right \
+  --subscribe battery system_woke power_source_change \
+  --set battery \
+    background.color="$SURFACE0" \
+    icon.color="$TEXT" \
+    label.color="$TEXT" \
+    update_freq=60 \
+    script="$PLUGIN_DIR/battery.sh"
+
+sketchybar --add item wifi right \
+  --subscribe wifi wifi_change \
+  --set wifi \
+    background.color="$TEAL" \
+    icon="" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    update_freq=30 \
+    script="$PLUGIN_DIR/wifi.sh" \
+    click_script='open "x-apple.systempreferences:com.apple.wifi-settings-extension"'
+
+sketchybar --add item bluetooth right \
+  --set bluetooth \
+    background.color="$SAPPHIRE" \
+    icon="" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    update_freq=30 \
+    script="$PLUGIN_DIR/bluetooth.sh" \
+    click_script='open "x-apple.systempreferences:com.apple.BluetoothSettings"'
+
+sketchybar --add item volume right \
+  --subscribe volume volume_change mouse.clicked \
+  --set volume \
+    background.color="$PEACH" \
+    icon="" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    script="$PLUGIN_DIR/volume.sh"
+
+sketchybar --add item mic right \
+  --subscribe mic mouse.clicked \
+  --set mic \
+    background.color="$SURFACE0" \
+    icon="" \
+    icon.color="$TEXT" \
+    label.color="$TEXT" \
+    update_freq=10 \
+    script="$PLUGIN_DIR/mic.sh"
+
+# Trigger initial render for all items and AeroSpace workspaces
+sketchybar --update
+sketchybar --trigger aerospace_workspace_change

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# JankyBorders — Catppuccin Macchiato / Latte window borders
+# Reads ~/.config/theme/mode (defaults to dark / Macchiato).
+# Re-running this script while borders is active updates colors live.
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+STATE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/theme/mode"
+MODE="dark"
+if [[ -f "$STATE_FILE" ]]; then
+  MODE="$(tr -d '[:space:]' < "$STATE_FILE")"
+fi
+
+if [[ "$MODE" == "light" ]]; then
+  # Catppuccin Latte — Mauve active, Surface1 inactive
+  ACTIVE_COLOR="0xff8839ef"
+  INACTIVE_COLOR="0xffbcc0cc"
+else
+  # Catppuccin Macchiato — Mauve active, Surface1 inactive
+  ACTIVE_COLOR="0xffc6a0f6"
+  INACTIVE_COLOR="0xff494d64"
+fi
+
+options=(
+  style=round
+  width=5.0
+  hidpi=on
+  active_color="$ACTIVE_COLOR"
+  inactive_color="$INACTIVE_COLOR"
+)
+
+borders "${options[@]}"

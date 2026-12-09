@@ -122,7 +122,7 @@ sketchybar --add alias "Itsycal" right \
 ```
 
 Note: aliased ItsyCal renders as captured pixels — pill background color and
-Catppuccin Macchiato `icon.color` do NOT apply. The bar will show ItsyCal's
+Catppuccin `icon.color` do NOT apply. The bar will show ItsyCal's
 own widget exactly as it appears in the system menu bar. To revert, remove
 the alias line and restore the `plugins/date.sh` item.
 

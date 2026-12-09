@@ -15,4 +15,5 @@ Categorized reference for the CLI, TUI, and developer tools in this setup, with 
 - [Media & Docs](./media-and-docs.md) — `ffmpeg`, `yt-dlp`, `imagemagick`, `exiftool`, `poppler`, `glow`, `newsboat`
 - [Newsboat Guide](./newsboat.md) — reading feeds, keys, tags and adding feeds
 - [Dev Runtimes & Services](./dev-runtimes-and-services.md) — `mise`, `php`/`composer`, `pnpm`/`npm`/`bun`, `go`, `uv`, `podman`/`orbstack`/`lazydocker`, `postgresql`, `typesense`, `caddy`/`nginx`, `terraform`
+- [macOS Desktop Stack](./macos-desktop-stack.md) — `aerospace`, `borders` (JankyBorders), `sketchybar`, `macos-wm`, `theme-toggle` ([Menu Bar Aliases](./sketchybar-aliases.md))
 - [Omarchy PHP Dev Stack](./omarchy-php-stack.md) — Flock (`flk`) on Omarchy, plus Yerd, Lerd, a native Arch stack, FrankenPHP and DDEV

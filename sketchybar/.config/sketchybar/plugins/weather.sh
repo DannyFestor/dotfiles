@@ -1,26 +1,23 @@
-#!/bin/sh
-# weather.sh — fetch icon emoji + temp from wttr.in hourly.
-# Format: %c = weather emoji, %t = temperature like "+21°C".
-# Runs at sketchybar runtime (curl works fine — opencode sandbox policy does not apply).
+#!/usr/bin/env bash
+# weather.sh — fetch weather icon + temperature from wttr.in hourly.
 
-RAW=$(curl -s --max-time 5 "https://wttr.in/?format=%c|%t" 2>/dev/null)
+RAW="$(curl -fsS --max-time 5 "https://wttr.in/?format=%c|%t" 2>/dev/null || true)"
 
-if [ -z "$RAW" ] || [ ${#RAW} -gt 30 ]; then
+if [ -z "$RAW" ] || [ "${#RAW}" -gt 30 ]; then
   sketchybar --set "$NAME" icon="—" label="—°"
   exit 0
 fi
 
-# Split on '|' — first half is emoji, second is temp
 ICON="${RAW%%|*}"
 TEMP="${RAW##*|}"
 
-# TEMP looks like "+21°C" — strip leading + and trailing C
+# Strip whitespace, leading +, and trailing C (e.g. "+21°C" -> "21°")
+ICON="$(printf '%s' "$ICON" | tr -d '[:space:]')"
+TEMP="$(printf '%s' "$TEMP" | tr -d '[:space:]')"
 TEMP="${TEMP#+}"
-# Drop the trailing C (keep the ° marker) — POSIX: chop last char
-TEMP="${TEMP%?}"
+TEMP="${TEMP%C}"
 
-if [ -z "$ICON" ]; then
-  ICON="—"
-fi
+[ -z "$ICON" ] && ICON="—"
+[ -z "$TEMP" ] && TEMP="—°"
 
 sketchybar --set "$NAME" icon="$ICON" label="$TEMP"

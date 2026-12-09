@@ -74,6 +74,20 @@ EOF
     tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf" 2>/dev/null || true
   fi
 
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    local mac_path="/opt/homebrew/bin:/usr/local/bin:$PATH"
+    if PATH="$mac_path" command -v sketchybar >/dev/null 2>&1 && pgrep -x sketchybar >/dev/null 2>&1; then
+      PATH="$mac_path" sketchybar --reload >/dev/null 2>&1 || true
+    fi
+
+    if PATH="$mac_path" command -v borders >/dev/null 2>&1 && pgrep -x borders >/dev/null 2>&1; then
+      local borders_rc="${XDG_CONFIG_HOME:-$HOME/.config}/borders/bordersrc"
+      if [[ -x "$borders_rc" ]]; then
+        PATH="$mac_path" "$borders_rc" >/dev/null 2>&1 || true
+      fi
+    fi
+  fi
+
   echo "Switched CLI/TUI theme to $mode ($bat_theme)"
   echo "Note: run 'source ~/.config/theme/current.sh' in open shells to update BAT_THEME."
 }
