@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# volume.sh — output volume pill + audio device popup (handles USB audio interfaces).
+# volume.sh — output volume pill + one-click audio output switcher popup.
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims:$PATH"
 
@@ -13,26 +13,79 @@ if [ "${SENDER:-}" = "mouse.exited.global" ]; then
 fi
 
 get_output_device() {
-  if command -v jq >/dev/null 2>&1; then
+  if command -v SwitchAudioSource >/dev/null 2>&1; then
+    SwitchAudioSource -c -t output 2>/dev/null || true
+  elif command -v jq >/dev/null 2>&1; then
     system_profiler SPAudioDataType -json 2>/dev/null \
       | jq -r '.SPAudioDataType[0]._items[] | select(.coreaudio_default_audio_output_device == "spaudio_yes") | ._name' 2>/dev/null \
       | head -n1
   fi
 }
 
-if [ "${SENDER:-}" = "mouse.clicked" ]; then
-  if [ "${1:-}" = "toggle_mute" ]; then
+populate_device_popup() {
+  local current="$1"
+  local args=()
+  local idx=0
+
+  if command -v SwitchAudioSource >/dev/null 2>&1; then
+    while IFS= read -r dev; do
+      [ -z "$dev" ] && continue
+      [ "$idx" -ge 6 ] && break
+      if [ "$dev" = "$current" ]; then
+        args+=(
+          --set "volume.dev$idx"
+            drawing=on
+            icon=""
+            icon.color="$GREEN"
+            label="$dev"
+            label.color="$GREEN"
+            click_script="$CONFIG_DIR/plugins/volume.sh select \"$dev\""
+        )
+      else
+        args+=(
+          --set "volume.dev$idx"
+            drawing=on
+            icon=""
+            icon.color="$SUBTEXT0"
+            label="$dev"
+            label.color="$TEXT"
+            click_script="$CONFIG_DIR/plugins/volume.sh select \"$dev\""
+        )
+      fi
+      idx=$((idx + 1))
+    done < <(SwitchAudioSource -a -t output 2>/dev/null)
+  fi
+
+  while [ "$idx" -lt 6 ]; do
+    args+=(--set "volume.dev$idx" drawing=off)
+    idx=$((idx + 1))
+  done
+
+  sketchybar "${args[@]}"
+}
+
+case "${1:-}" in
+  select)
+    shift
+    TARGET="$*"
+    if [ -n "$TARGET" ] && command -v SwitchAudioSource >/dev/null 2>&1; then
+      SwitchAudioSource -t output -s "$TARGET" >/dev/null 2>&1 || true
+    fi
+    sketchybar --set volume popup.drawing=off
+    ;;
+  toggle_mute)
     osascript -e 'set volume output muted (not (output muted of (get volume settings)))' 2>/dev/null || true
     sketchybar --set volume popup.drawing=off
-  else
-    DEV="$(get_output_device)"
-    [ -z "$DEV" ] && DEV="Unknown Output"
-    sketchybar \
-      --set volume.device label="Output: $DEV" \
-      --set volume popup.drawing=toggle
-    exit 0
-  fi
-fi
+    ;;
+  "")
+    if [ "${SENDER:-}" = "mouse.clicked" ]; then
+      DEV="$(get_output_device)"
+      populate_device_popup "$DEV"
+      sketchybar --set volume popup.drawing=toggle
+      exit 0
+    fi
+    ;;
+esac
 
 if [ "${SENDER:-}" = "volume_change" ] && [[ "${INFO:-}" =~ ^[0-9]+$ ]]; then
   VOLUME="$INFO"
@@ -46,7 +99,6 @@ if [ "$VOLUME" = "missing value" ] || ! [[ "$VOLUME" =~ ^[0-9]+$ ]]; then
   DEV="$(get_output_device)"
   SHORT="Ext"
   if [ -n "$DEV" ]; then
-    # Use last token if short (e.g. "Yamaha AG03MK2" -> "AG03MK2"), else truncate
     LAST="${DEV##* }"
     if [ "${#LAST}" -le 10 ]; then
       SHORT="$LAST"
@@ -61,8 +113,7 @@ if [ "$VOLUME" = "missing value" ] || ! [[ "$VOLUME" =~ ^[0-9]+$ ]]; then
       background.color="$PEACH" \
       icon.color="$PILL_FG" \
       label.color="$PILL_FG" \
-    --set volume.device label="Output: ${DEV:-External Interface}" \
-    --set volume.mute label="Hardware volume (controlled on device)" click_script=""
+    --set volume.mute drawing=off
   exit 0
 fi
 
@@ -74,7 +125,7 @@ if [ "$MUTED" = "true" ] || [ "$VOLUME" -eq 0 ]; then
       background.color="$SURFACE0" \
       icon.color="$SUBTEXT0" \
       label.color="$SUBTEXT0" \
-    --set volume.mute label="Unmute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"
+    --set volume.mute drawing=on label="Unmute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"
   exit 0
 fi
 
@@ -91,4 +142,4 @@ sketchybar \
     background.color="$PEACH" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
-  --set volume.mute label="Mute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"
+  --set volume.mute drawing=on label="Mute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"

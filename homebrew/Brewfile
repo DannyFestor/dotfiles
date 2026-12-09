@@ -96,6 +96,7 @@ brew "yt-dlp"
 brew "felixkratz/formulae/borders"
 brew "felixkratz/formulae/sketchybar"
 brew "media-control"
+brew "switchaudio-osx"
 
 # Casks (macOS apps)
 cask "copilot-cli"

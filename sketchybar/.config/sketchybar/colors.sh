@@ -4,8 +4,8 @@
 
 THEME_STATE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/theme/mode"
 THEME_MODE="dark"
-if [[ -f "$THEME_STATE_FILE" ]]; then
-  THEME_MODE="$(tr -d '[:space:]' < "$THEME_STATE_FILE")"
+if [[ -r "$THEME_STATE_FILE" ]]; then
+  read -r THEME_MODE < "$THEME_STATE_FILE" || true
 fi
 
 if [[ "$THEME_MODE" == "light" ]]; then

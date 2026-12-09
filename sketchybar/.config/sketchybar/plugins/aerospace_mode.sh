@@ -55,23 +55,24 @@ render_mode() {
   fi
 }
 
+if [ "${1:-}" = "toggle_mode" ]; then
+  CUR="$(get_mode)"
+  if [ "$CUR" = "service" ]; then
+    aerospace mode main 2>/dev/null || true
+    render_mode "main"
+  else
+    aerospace mode service 2>/dev/null || true
+    render_mode "service"
+  fi
+  exit 0
+fi
+
 case "${SENDER:-}" in
   aerospace_mode_change)
     render_mode "$(get_mode)"
     ;;
   mouse.clicked)
-    if [ "${1:-}" = "toggle_mode" ]; then
-      CUR="$(get_mode)"
-      if [ "$CUR" = "service" ]; then
-        aerospace mode main 2>/dev/null || true
-        render_mode "main"
-      else
-        aerospace mode service 2>/dev/null || true
-        render_mode "service"
-      fi
-    else
-      sketchybar --set aerospace_mode popup.drawing=toggle
-    fi
+    sketchybar --set aerospace_mode popup.drawing=toggle
     ;;
   mouse.exited.global)
     # Keep popup open while actively in service mode; auto-close in main mode

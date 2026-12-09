@@ -33,31 +33,29 @@ fi
 
 OTHER_VPN="$(scutil --nc list 2>/dev/null | awk -F'"' '/\(Connected\)/ {print $2; exit}' || true)"
 
-if [ "${SENDER:-}" = "mouse.clicked" ]; then
-  if [ "${1:-}" = "toggle_ts" ] && [ -n "$TS_BIN" ]; then
-    if [ "$TS_STATE" = "Running" ]; then
-      "$TS_BIN" down >/dev/null 2>&1 || true
-      TS_STATE="Stopped"
-    else
-      "$TS_BIN" up >/dev/null 2>&1 || true
-      TS_STATE="Running"
-    fi
-    sketchybar --set vpn popup.drawing=off
+if [ "${1:-}" = "toggle_ts" ] && [ -n "$TS_BIN" ]; then
+  if [ "$TS_STATE" = "Running" ]; then
+    "$TS_BIN" down >/dev/null 2>&1 || true
+    TS_STATE="Stopped"
   else
-    TS_LINE="Tailscale: $TS_STATE"
-    [ -n "$TS_IP" ] && TS_LINE="Tailscale: $TS_STATE ($TS_IP)"
-    if [ "$TS_STATE" = "Running" ]; then
-      TOGGLE_LABEL="Disconnect Tailscale"
-    else
-      TOGGLE_LABEL="Connect Tailscale"
-    fi
-    sketchybar \
-      --set vpn.tailscale label="$TS_LINE" \
-      --set vpn.toggle label="$TOGGLE_LABEL" \
-      --set vpn.other label="Other VPN: ${OTHER_VPN:-None}" \
-      --set vpn popup.drawing=toggle
-    exit 0
+    "$TS_BIN" up >/dev/null 2>&1 || true
+    TS_STATE="Running"
   fi
+  sketchybar --set vpn popup.drawing=off
+elif [ "${SENDER:-}" = "mouse.clicked" ]; then
+  TS_LINE="Tailscale: $TS_STATE"
+  [ -n "$TS_IP" ] && TS_LINE="Tailscale: $TS_STATE ($TS_IP)"
+  if [ "$TS_STATE" = "Running" ]; then
+    TOGGLE_LABEL="Disconnect Tailscale"
+  else
+    TOGGLE_LABEL="Connect Tailscale"
+  fi
+  sketchybar \
+    --set vpn.tailscale label="$TS_LINE" \
+    --set vpn.toggle label="$TOGGLE_LABEL" \
+    --set vpn.other label="Other VPN: ${OTHER_VPN:-None}" \
+    --set vpn popup.drawing=toggle
+  exit 0
 fi
 
 if [ "$TS_STATE" = "Running" ]; then
