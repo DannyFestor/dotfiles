@@ -73,9 +73,9 @@ Uses letter-only keys so resizing and maintenance work identically on JIS and AN
 
 ## SketchyBar Layout
 
-- **Left:** Dynamic AeroSpace workspace pills (only populated and focused workspaces are shown; click to switch) + frontmost app name.
-- **Center:** Media (Spotify / Apple Music, click to play/pause) + Weather (`wttr.in`, hourly, click to open forecast).
-- **Right:** Mic mute toggle, Volume (click to mute), Bluetooth, Wi-Fi, Battery (red warning below 20%), Date (click opens Itsycal), 24-hour Clock.
+- **Left:** Batched AeroSpace workspace pills with open-app icons (zero queue lag), AeroSpace mode badge (lights up in Service Mode and opens a clickable shortcut cheat-sheet popup), and frontmost app name.
+- **Center:** Universal Media via `media-control` (YouTube in browsers, Spotify, Apple Music, VLC — click to play/pause) + Weather (`wttr.in`, click for 3-day forecast popup).
+- **Right:** GitHub notifications (click for top 5 unread popup), Tailscale/VPN status (click to toggle Tailscale), Keyboard input source (`EN`/`JA`, live update), Mic & Volume (hardware audio-interface aware, click for device popup), Bluetooth (click for connected devices popup), Wi-Fi (click for SSID/IP popup), Battery (red `<20%` warning, click for power/time popup), Date (click opens Itsycal), and 24-hour Clock (click for World Clock popup).
 
 ## Optional: Auto-Hide Native macOS Menu Bar
 
