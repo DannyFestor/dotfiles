@@ -95,6 +95,7 @@ brew "yt-dlp"
 # macOS UI / window management
 brew "felixkratz/formulae/borders"
 brew "felixkratz/formulae/sketchybar"
+brew "media-control"
 
 # Casks (macOS apps)
 cask "copilot-cli"

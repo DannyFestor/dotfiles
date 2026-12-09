@@ -2,7 +2,7 @@
 # SketchyBar — Omarchy rounded-pill aesthetic with Catppuccin Macchiato / Latte
 # Reads ~/.config/theme/mode via colors.sh and reloads live via `theme-toggle`.
 
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/share/mise/shims:$PATH"
 
 CONFIG_DIR="${CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/sketchybar}"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
@@ -28,7 +28,7 @@ sketchybar --bar \
   font_smoothing=on
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Default item properties (Omarchy pill styling)
+# Default item & popup properties (Omarchy pill styling)
 # ──────────────────────────────────────────────────────────────────────────────
 default=(
   padding_left=3
@@ -45,28 +45,104 @@ default=(
   background.height=22
   background.drawing=on
   background.color="$SURFACE0"
+  popup.background.color="$BASE"
+  popup.background.border_color="$SURFACE1"
+  popup.background.border_width=2
+  popup.background.corner_radius=8
+  popup.blur_radius=20
+  popup.y_offset=4
 )
 sketchybar --default "${default[@]}"
 
+popup_item=(
+  background.drawing=off
+  icon.color="$MAUVE"
+  label.color="$TEXT"
+  icon.padding_left=10
+  icon.padding_right=6
+  label.padding_left=4
+  label.padding_right=12
+  padding_left=2
+  padding_right=2
+)
+
 # ──────────────────────────────────────────────────────────────────────────────
-# LEFT — AeroSpace dynamic workspaces (1..9, only populated + focused shown)
+# Custom & distributed events
 # ──────────────────────────────────────────────────────────────────────────────
 sketchybar --add event aerospace_workspace_change
+sketchybar --add event aerospace_mode_change
+sketchybar --add event input_source_change "AppleSelectedInputSourcesChangedNotification"
 
+# ──────────────────────────────────────────────────────────────────────────────
+# LEFT — AeroSpace Mode Indicator & Shortcuts Cheat-Sheet Popup (far-left badge)
+# ──────────────────────────────────────────────────────────────────────────────
+sketchybar --add item aerospace_mode left \
+  --subscribe aerospace_mode aerospace_mode_change mouse.clicked mouse.exited.global \
+  --set aerospace_mode \
+    icon="" \
+    icon.padding_left=7 \
+    icon.padding_right=7 \
+    label.drawing=off \
+    background.color="$SURFACE0" \
+    icon.color="$SUBTEXT0" \
+    popup.align=left \
+    script="$PLUGIN_DIR/aerospace_mode.sh"
+
+sketchybar \
+  --add item aerospace_mode.toggle popup.aerospace_mode \
+  --set aerospace_mode.toggle "${popup_item[@]}" \
+    icon="" \
+    label="Enter Service Mode  (Opt+Shift+S)" \
+    click_script="$PLUGIN_DIR/aerospace_mode.sh toggle_mode" \
+  --add item aerospace_mode.s1 popup.aerospace_mode \
+  --set aerospace_mode.s1 "${popup_item[@]}" icon="" label="Opt+1..9 / Shift+1..9   Switch / Move workspace" \
+  --add item aerospace_mode.s2 popup.aerospace_mode \
+  --set aerospace_mode.s2 "${popup_item[@]}" icon="" label="Opt+H/J/K/L (+Shift)    Focus / Move window" \
+  --add item aerospace_mode.s3 popup.aerospace_mode \
+  --set aerospace_mode.s3 "${popup_item[@]}" icon="" label="Opt+M / Shift+M         Focus / Move monitor" \
+  --add item aerospace_mode.s4 popup.aerospace_mode \
+  --set aerospace_mode.s4 "${popup_item[@]}" icon="" label="Opt+Tab / Shift+Tab     Prev WS / Move WS screen" \
+  --add item aerospace_mode.s5 popup.aerospace_mode \
+  --set aerospace_mode.s5 "${popup_item[@]}" icon="" label="Opt+F / Shift+Space     Fullscreen / Float" \
+  --add item aerospace_mode.s6 popup.aerospace_mode \
+  --set aerospace_mode.s6 "${popup_item[@]}" icon="" label="Opt+/  ·  Opt+,         Tiles / Accordion" \
+  --add item aerospace_mode.sv1 popup.aerospace_mode \
+  --set aerospace_mode.sv1 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  H / L          Resize width -50 / +50" \
+  --add item aerospace_mode.sv2 popup.aerospace_mode \
+  --set aerospace_mode.sv2 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  J / K          Resize height +50 / -50" \
+  --add item aerospace_mode.sv3 popup.aerospace_mode \
+  --set aerospace_mode.sv3 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  S / G          Smart shrink / grow" \
+  --add item aerospace_mode.sv4 popup.aerospace_mode \
+  --set aerospace_mode.sv4 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  B / F / R      Balance / Flatten / Reload" \
+  --add item aerospace_mode.sv5 popup.aerospace_mode \
+  --set aerospace_mode.sv5 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  Esc            Exit service mode"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# LEFT — AeroSpace dynamic workspaces (1..9, batched single-call updater + app icons)
+# ──────────────────────────────────────────────────────────────────────────────
 for sid in 1 2 3 4 5 6 7 8 9; do
   sketchybar --add item "aerospace.$sid" left \
-    --subscribe "aerospace.$sid" aerospace_workspace_change front_app_switched \
     --set "aerospace.$sid" \
       drawing=off \
       icon="$sid" \
       icon.padding_left=7 \
-      icon.padding_right=7 \
+      icon.padding_right=5 \
+      label.font="JetBrainsMonoNL Nerd Font Mono:Regular:15.0" \
+      label.padding_left=0 \
+      label.padding_right=7 \
       label.drawing=off \
       background.color="$SURFACE0" \
       icon.color="$SUBTEXT0" \
-      click_script="aerospace workspace $sid" \
-      script="$PLUGIN_DIR/aerospace.sh $sid"
+      click_script="aerospace workspace $sid"
 done
+
+# Hidden single controller updates all 9 pills in one IPC batch (zero switch queue)
+sketchybar --add item aerospace_controller left \
+  --subscribe aerospace_controller aerospace_workspace_change front_app_switched \
+  --set aerospace_controller \
+    drawing=off \
+    updates=on \
+    script="$PLUGIN_DIR/aerospace_workspaces.sh"
 
 # ──────────────────────────────────────────────────────────────────────────────
 # LEFT — Frontmost application name (display only, no pill)
@@ -82,7 +158,7 @@ sketchybar --add item front_app left \
     script="$PLUGIN_DIR/front_app.sh"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# CENTER — Media (Spotify / Apple Music) & Weather (wttr.in)
+# CENTER — Media (universal via media-control) & Weather (3-day forecast popup)
 # ──────────────────────────────────────────────────────────────────────────────
 sketchybar --add item media center \
   --subscribe media mouse.clicked \
@@ -95,88 +171,199 @@ sketchybar --add item media center \
     script="$PLUGIN_DIR/media.sh"
 
 sketchybar --add item weather center \
+  --subscribe weather mouse.clicked mouse.exited.global \
   --set weather \
     background.color="$YELLOW" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     icon="—" \
     label="—°" \
-    update_freq=3600 \
-    script="$PLUGIN_DIR/weather.sh" \
-    click_script='open "https://wttr.in/?format=3"'
+    popup.align=center \
+    update_freq=1800 \
+    script="$PLUGIN_DIR/weather.sh"
+
+sketchybar \
+  --add item weather.header popup.weather \
+  --set weather.header "${popup_item[@]}" icon="" icon.color="$YELLOW" label="Loading forecast…" \
+  --add item weather.day0 popup.weather \
+  --set weather.day0 "${popup_item[@]}" icon="—" label="Today" \
+  --add item weather.day1 popup.weather \
+  --set weather.day1 "${popup_item[@]}" icon="—" label="Tomorrow" \
+  --add item weather.day2 popup.weather \
+  --set weather.day2 "${popup_item[@]}" icon="—" label="Day +2" \
+  --add item weather.open popup.weather \
+  --set weather.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open forecast in browser" \
+    click_script='open "https://wttr.in/?format=3"; sketchybar --set weather popup.drawing=off'
 
 # ──────────────────────────────────────────────────────────────────────────────
-# RIGHT — Mic, Volume, Bluetooth, WiFi, Battery, Date (Itsycal), 24h Clock
+# RIGHT — GitHub, VPN, Input, Mic, Volume, Bluetooth, WiFi, Battery, Date, Clock
 # (SketchyBar places right items right-to-left, so clock is added first.)
 # ──────────────────────────────────────────────────────────────────────────────
 sketchybar --add item clock right \
+  --subscribe clock mouse.clicked mouse.exited.global \
   --set clock \
     background.color="$MAUVE" \
     icon="" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
+    popup.align=right \
     update_freq=10 \
     script="$PLUGIN_DIR/clock.sh"
 
+sketchybar \
+  --add item clock.tz1 popup.clock --set clock.tz1 "${popup_item[@]}" icon="" label="Tokyo" \
+  --add item clock.tz2 popup.clock --set clock.tz2 "${popup_item[@]}" icon="" label="Berlin" \
+  --add item clock.tz3 popup.clock --set clock.tz3 "${popup_item[@]}" icon="" label="UTC" \
+  --add item clock.tz4 popup.clock --set clock.tz4 "${popup_item[@]}" icon="" label="Pacific" \
+  --add item clock.open popup.clock --set clock.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Clock App" \
+    click_script='open -a Clock; sketchybar --set clock popup.drawing=off'
+
 sketchybar --add item date right \
+  --subscribe date mouse.clicked \
   --set date \
     background.color="$BLUE" \
     icon="" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
     update_freq=60 \
-    script="$PLUGIN_DIR/date.sh" \
-    click_script='open itsycal://'
+    script="$PLUGIN_DIR/date.sh"
 
 sketchybar --add item battery right \
-  --subscribe battery system_woke power_source_change \
+  --subscribe battery system_woke power_source_change mouse.clicked mouse.exited.global \
   --set battery \
     background.color="$SURFACE0" \
     icon.color="$TEXT" \
     label.color="$TEXT" \
+    popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/battery.sh"
 
+sketchybar \
+  --add item battery.source popup.battery --set battery.source "${popup_item[@]}" icon="" label="Power: —" \
+  --add item battery.time popup.battery --set battery.time "${popup_item[@]}" icon="" label="Time: —" \
+  --add item battery.settings popup.battery --set battery.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Battery Settings" \
+    click_script='open "x-apple.systempreferences:com.apple.Battery-Settings.extension"; sketchybar --set battery popup.drawing=off'
+
 sketchybar --add item wifi right \
-  --subscribe wifi wifi_change \
+  --subscribe wifi wifi_change mouse.clicked mouse.exited.global \
   --set wifi \
     background.color="$TEAL" \
     icon="" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
+    popup.align=right \
     update_freq=30 \
-    script="$PLUGIN_DIR/wifi.sh" \
-    click_script='open "x-apple.systempreferences:com.apple.wifi-settings-extension"'
+    script="$PLUGIN_DIR/wifi.sh"
+
+sketchybar \
+  --add item wifi.ssid popup.wifi --set wifi.ssid "${popup_item[@]}" icon="" label="SSID: —" \
+  --add item wifi.ip popup.wifi --set wifi.ip "${popup_item[@]}" icon="" label="IP: —" \
+  --add item wifi.settings popup.wifi --set wifi.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Wi-Fi Settings" \
+    click_script='open "x-apple.systempreferences:com.apple.wifi-settings-extension"; sketchybar --set wifi popup.drawing=off'
 
 sketchybar --add item bluetooth right \
+  --subscribe bluetooth mouse.clicked mouse.exited.global \
   --set bluetooth \
     background.color="$SAPPHIRE" \
     icon="" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
+    popup.align=right \
     update_freq=30 \
-    script="$PLUGIN_DIR/bluetooth.sh" \
-    click_script='open "x-apple.systempreferences:com.apple.BluetoothSettings"'
+    script="$PLUGIN_DIR/bluetooth.sh"
+
+sketchybar \
+  --add item bluetooth.state popup.bluetooth --set bluetooth.state "${popup_item[@]}" icon="" label="Bluetooth: —" \
+  --add item bluetooth.devices popup.bluetooth --set bluetooth.devices "${popup_item[@]}" icon="" label="Connected: —" \
+  --add item bluetooth.settings popup.bluetooth --set bluetooth.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Bluetooth Settings" \
+    click_script='open "x-apple.systempreferences:com.apple.BluetoothSettings"; sketchybar --set bluetooth popup.drawing=off'
 
 sketchybar --add item volume right \
-  --subscribe volume volume_change mouse.clicked \
+  --subscribe volume volume_change mouse.clicked mouse.exited.global \
   --set volume \
     background.color="$PEACH" \
     icon="" \
     icon.color="$PILL_FG" \
     label.color="$PILL_FG" \
+    popup.align=right \
+    update_freq=30 \
     script="$PLUGIN_DIR/volume.sh"
 
+sketchybar \
+  --add item volume.device popup.volume --set volume.device "${popup_item[@]}" icon="" label="Output: —" \
+  --add item volume.mute popup.volume --set volume.mute "${popup_item[@]}" icon="" label="Mute Output" \
+  --add item volume.settings popup.volume --set volume.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Sound Settings" \
+    click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set volume popup.drawing=off'
+
 sketchybar --add item mic right \
-  --subscribe mic mouse.clicked \
+  --subscribe mic mouse.clicked mouse.exited.global \
   --set mic \
-    background.color="$SURFACE0" \
+    background.color="$PINK" \
     icon="" \
-    icon.color="$TEXT" \
-    label.color="$TEXT" \
-    update_freq=10 \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    popup.align=right \
+    update_freq=30 \
     script="$PLUGIN_DIR/mic.sh"
+
+sketchybar \
+  --add item mic.device popup.mic --set mic.device "${popup_item[@]}" icon="" label="Input: —" \
+  --add item mic.toggle popup.mic --set mic.toggle "${popup_item[@]}" icon="" label="Mute Mic" \
+  --add item mic.settings popup.mic --set mic.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Sound Settings" \
+    click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set mic popup.drawing=off'
+
+sketchybar --add item input_source right \
+  --subscribe input_source input_source_change \
+  --set input_source \
+    background.color="$LAVENDER" \
+    icon="" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
+    update_freq=10 \
+    script="$PLUGIN_DIR/input_source.sh" \
+    click_script='open "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"'
+
+sketchybar --add item vpn right \
+  --subscribe vpn mouse.clicked mouse.exited.global \
+  --set vpn \
+    background.color="$SURFACE0" \
+    icon="" \
+    icon.color="$SUBTEXT0" \
+    label="VPN" \
+    label.color="$SUBTEXT0" \
+    popup.align=right \
+    update_freq=30 \
+    script="$PLUGIN_DIR/vpn.sh"
+
+sketchybar \
+  --add item vpn.tailscale popup.vpn --set vpn.tailscale "${popup_item[@]}" icon="" label="Tailscale: —" \
+  --add item vpn.toggle popup.vpn --set vpn.toggle "${popup_item[@]}" icon="" icon.color="$GREEN" label="Connect Tailscale" \
+    click_script="$PLUGIN_DIR/vpn.sh toggle_ts" \
+  --add item vpn.other popup.vpn --set vpn.other "${popup_item[@]}" icon="" label="Other VPN: None" \
+  --add item vpn.settings popup.vpn --set vpn.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Network Settings" \
+    click_script='open "x-apple.systempreferences:com.apple.Network-Settings.extension"; sketchybar --set vpn popup.drawing=off'
+
+sketchybar --add item github right \
+  --subscribe github mouse.clicked mouse.exited.global \
+  --set github \
+    background.color="$SURFACE0" \
+    icon="" \
+    icon.color="$SUBTEXT0" \
+    label="0" \
+    label.color="$SUBTEXT0" \
+    popup.align=right \
+    update_freq=120 \
+    script="$PLUGIN_DIR/github.sh"
+
+for idx in 0 1 2 3 4; do
+  sketchybar --add item "github.item$idx" popup.github \
+    --set "github.item$idx" "${popup_item[@]}" icon="" drawing=off
+done
+sketchybar --add item github.open popup.github \
+  --set github.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open github.com/notifications" \
+    click_script='open "https://github.com/notifications"; sketchybar --set github popup.drawing=off'
 
 # Trigger initial render for all items and AeroSpace workspaces
 sketchybar --update
 sketchybar --trigger aerospace_workspace_change
+sketchybar --trigger aerospace_mode_change MODE=main
