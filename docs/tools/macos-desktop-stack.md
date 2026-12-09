@@ -46,6 +46,9 @@ All bindings use `Opt` (`Alt`) as the WM modifier and avoid `Cmd+1..9` browser/e
 | `Opt + 1..9` | Switch to workspace `1`–`9` |
 | `Opt + Shift + 1..9` | Move focused window to workspace `1`–`9` and follow focus |
 | `Opt + Tab` | Switch back to previous workspace |
+| `Opt + M` | Focus next monitor |
+| `Opt + Shift + M` | Move focused window to next monitor and follow focus |
+| `Opt + Shift + Tab` | Move current workspace to next monitor |
 | `Opt + H / J / K / L` | Focus window left / down / up / right |
 | `Opt + Shift + H / J / K / L` | Move window left / down / up / right |
 | `Opt + F` | Toggle fullscreen |
