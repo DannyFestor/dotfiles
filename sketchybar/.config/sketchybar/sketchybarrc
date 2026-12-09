@@ -66,6 +66,20 @@ popup_item=(
   padding_right=2
 )
 
+popup_button=(
+  "${popup_item[@]}"
+  script="$PLUGIN_DIR/popup_hover.sh"
+)
+
+add_popup_button() {
+  local name="$1"
+  local parent="$2"
+  shift 2
+  sketchybar --add item "$name" "$parent" \
+    --subscribe "$name" mouse.entered mouse.exited \
+    --set "$name" "${popup_button[@]}" "$@"
+}
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Custom & distributed events
 # ──────────────────────────────────────────────────────────────────────────────
@@ -88,12 +102,12 @@ sketchybar --add item aerospace_mode left \
     popup.align=left \
     script="$PLUGIN_DIR/aerospace_mode.sh"
 
+add_popup_button aerospace_mode.toggle popup.aerospace_mode \
+  icon="" \
+  label="Enter Service Mode  (Opt+Shift+S)" \
+  click_script="$PLUGIN_DIR/aerospace_mode.sh toggle_mode"
+
 sketchybar \
-  --add item aerospace_mode.toggle popup.aerospace_mode \
-  --set aerospace_mode.toggle "${popup_item[@]}" \
-    icon="" \
-    label="Enter Service Mode  (Opt+Shift+S)" \
-    click_script="$PLUGIN_DIR/aerospace_mode.sh toggle_mode" \
   --add item aerospace_mode.s1 popup.aerospace_mode \
   --set aerospace_mode.s1 "${popup_item[@]}" icon="" label="Opt+1..9 / Shift+1..9   Switch / Move workspace" \
   --add item aerospace_mode.s2 popup.aerospace_mode \
@@ -185,16 +199,14 @@ sketchybar \
   --add item media.title popup.media \
   --set media.title "${popup_item[@]}" icon="" icon.color="$MAUVE" label="—" \
   --add item media.artist popup.media \
-  --set media.artist "${popup_item[@]}" icon="" icon.color="$SUBTEXT0" label.color="$SUBTEXT0" label="—" \
-  --add item media.prev popup.media \
-  --set media.prev "${popup_item[@]}" icon="" icon.color="$BLUE" label="Previous" \
-    click_script="$PLUGIN_DIR/media.sh prev" \
-  --add item media.play popup.media \
-  --set media.play "${popup_item[@]}" icon="" icon.color="$GREEN" label="Play / Pause" \
-    click_script="$PLUGIN_DIR/media.sh playpause" \
-  --add item media.next popup.media \
-  --set media.next "${popup_item[@]}" icon="" icon.color="$BLUE" label="Next" \
-    click_script="$PLUGIN_DIR/media.sh next"
+  --set media.artist "${popup_item[@]}" icon="" icon.color="$SUBTEXT0" label.color="$SUBTEXT0" label="—"
+
+add_popup_button media.prev popup.media icon="" icon.color="$BLUE" label="Previous" \
+  click_script="$PLUGIN_DIR/media.sh prev"
+add_popup_button media.play popup.media icon="" icon.color="$GREEN" label="Play / Pause" \
+  click_script="$PLUGIN_DIR/media.sh playpause"
+add_popup_button media.next popup.media icon="" icon.color="$BLUE" label="Next" \
+  click_script="$PLUGIN_DIR/media.sh next"
 
 sketchybar --add item weather center \
   --subscribe weather mouse.clicked mouse.exited.global \
@@ -216,10 +228,10 @@ sketchybar \
   --add item weather.day1 popup.weather \
   --set weather.day1 "${popup_item[@]}" icon="—" label="Tomorrow" \
   --add item weather.day2 popup.weather \
-  --set weather.day2 "${popup_item[@]}" icon="—" label="Day +2" \
-  --add item weather.open popup.weather \
-  --set weather.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open forecast in browser" \
-    click_script='open "https://wttr.in/?format=3"; sketchybar --set weather popup.drawing=off'
+  --set weather.day2 "${popup_item[@]}" icon="—" label="Day +2"
+
+add_popup_button weather.open popup.weather icon="" icon.color="$BLUE" label="Open forecast in browser" \
+  click_script='open "https://wttr.in/?format=3"; sketchybar --set weather popup.drawing=off'
 
 # ──────────────────────────────────────────────────────────────────────────────
 # RIGHT — GitHub, VPN, Input, Mic, Volume, Bluetooth, WiFi, Battery, Date, Clock
@@ -240,9 +252,10 @@ sketchybar \
   --add item clock.tz1 popup.clock --set clock.tz1 "${popup_item[@]}" icon="" label="Tokyo" \
   --add item clock.tz2 popup.clock --set clock.tz2 "${popup_item[@]}" icon="" label="Berlin" \
   --add item clock.tz3 popup.clock --set clock.tz3 "${popup_item[@]}" icon="" label="UTC" \
-  --add item clock.tz4 popup.clock --set clock.tz4 "${popup_item[@]}" icon="" label="Pacific" \
-  --add item clock.open popup.clock --set clock.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Clock App" \
-    click_script='open -a Clock; sketchybar --set clock popup.drawing=off'
+  --add item clock.tz4 popup.clock --set clock.tz4 "${popup_item[@]}" icon="" label="Pacific"
+
+add_popup_button clock.open popup.clock icon="" icon.color="$BLUE" label="Open Clock App" \
+  click_script='open -a Clock; sketchybar --set clock popup.drawing=off'
 
 sketchybar --add item date right \
   --subscribe date mouse.clicked \
@@ -266,9 +279,10 @@ sketchybar --add item battery right \
 
 sketchybar \
   --add item battery.source popup.battery --set battery.source "${popup_item[@]}" icon="" label="Power: —" \
-  --add item battery.time popup.battery --set battery.time "${popup_item[@]}" icon="" label="Time: —" \
-  --add item battery.settings popup.battery --set battery.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Battery Settings" \
-    click_script='open "x-apple.systempreferences:com.apple.Battery-Settings.extension"; sketchybar --set battery popup.drawing=off'
+  --add item battery.time popup.battery --set battery.time "${popup_item[@]}" icon="" label="Time: —"
+
+add_popup_button battery.settings popup.battery icon="" icon.color="$BLUE" label="Open Battery Settings" \
+  click_script='open "x-apple.systempreferences:com.apple.Battery-Settings.extension"; sketchybar --set battery popup.drawing=off'
 
 sketchybar --add item wifi right \
   --subscribe wifi wifi_change mouse.clicked mouse.exited.global \
@@ -283,9 +297,10 @@ sketchybar --add item wifi right \
 
 sketchybar \
   --add item wifi.ssid popup.wifi --set wifi.ssid "${popup_item[@]}" icon="" label="SSID: —" \
-  --add item wifi.ip popup.wifi --set wifi.ip "${popup_item[@]}" icon="" label="IP: —" \
-  --add item wifi.settings popup.wifi --set wifi.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Wi-Fi Settings" \
-    click_script='open "x-apple.systempreferences:com.apple.wifi-settings-extension"; sketchybar --set wifi popup.drawing=off'
+  --add item wifi.ip popup.wifi --set wifi.ip "${popup_item[@]}" icon="" label="IP: —"
+
+add_popup_button wifi.settings popup.wifi icon="" icon.color="$BLUE" label="Open Wi-Fi Settings" \
+  click_script='open "x-apple.systempreferences:com.apple.wifi-settings-extension"; sketchybar --set wifi popup.drawing=off'
 
 sketchybar --add item bluetooth right \
   --subscribe bluetooth mouse.clicked mouse.exited.global \
@@ -300,9 +315,10 @@ sketchybar --add item bluetooth right \
 
 sketchybar \
   --add item bluetooth.state popup.bluetooth --set bluetooth.state "${popup_item[@]}" icon="" label="Bluetooth: —" \
-  --add item bluetooth.devices popup.bluetooth --set bluetooth.devices "${popup_item[@]}" icon="" label="Connected: —" \
-  --add item bluetooth.settings popup.bluetooth --set bluetooth.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Bluetooth Settings" \
-    click_script='open "x-apple.systempreferences:com.apple.BluetoothSettings"; sketchybar --set bluetooth popup.drawing=off'
+  --add item bluetooth.devices popup.bluetooth --set bluetooth.devices "${popup_item[@]}" icon="" label="Connected: —"
+
+add_popup_button bluetooth.settings popup.bluetooth icon="" icon.color="$BLUE" label="Open Bluetooth Settings" \
+  click_script='open "x-apple.systempreferences:com.apple.BluetoothSettings"; sketchybar --set bluetooth popup.drawing=off'
 
 sketchybar --add item volume right \
   --subscribe volume volume_change mouse.clicked mouse.exited.global \
@@ -318,13 +334,11 @@ sketchybar --add item volume right \
 sketchybar \
   --add item volume.header popup.volume --set volume.header "${popup_item[@]}" icon="" icon.color="$PEACH" label="Output Devices"
 for idx in 0 1 2 3 4 5; do
-  sketchybar --add item "volume.dev$idx" popup.volume \
-    --set "volume.dev$idx" "${popup_item[@]}" drawing=off
+  add_popup_button "volume.dev$idx" popup.volume drawing=off
 done
-sketchybar \
-  --add item volume.mute popup.volume --set volume.mute "${popup_item[@]}" icon="" label="Mute Output" drawing=off \
-  --add item volume.settings popup.volume --set volume.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Sound Settings" \
-    click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set volume popup.drawing=off'
+add_popup_button volume.mute popup.volume icon="" label="Mute Output" drawing=off
+add_popup_button volume.settings popup.volume icon="" icon.color="$BLUE" label="Open Sound Settings" \
+  click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set volume popup.drawing=off'
 
 sketchybar --add item mic right \
   --subscribe mic mouse.clicked mouse.exited.global \
@@ -340,13 +354,11 @@ sketchybar --add item mic right \
 sketchybar \
   --add item mic.header popup.mic --set mic.header "${popup_item[@]}" icon="" icon.color="$PINK" label="Input Devices"
 for idx in 0 1 2 3 4 5; do
-  sketchybar --add item "mic.dev$idx" popup.mic \
-    --set "mic.dev$idx" "${popup_item[@]}" drawing=off
+  add_popup_button "mic.dev$idx" popup.mic drawing=off
 done
-sketchybar \
-  --add item mic.toggle popup.mic --set mic.toggle "${popup_item[@]}" icon="" label="Mute Mic" drawing=off \
-  --add item mic.settings popup.mic --set mic.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Sound Settings" \
-    click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set mic popup.drawing=off'
+add_popup_button mic.toggle popup.mic icon="" label="Mute Mic" drawing=off
+add_popup_button mic.settings popup.mic icon="" icon.color="$BLUE" label="Open Sound Settings" \
+  click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set mic popup.drawing=off'
 
 sketchybar --add item input_source right \
   --subscribe input_source input_source_change \
@@ -372,12 +384,13 @@ sketchybar --add item vpn right \
     script="$PLUGIN_DIR/vpn.sh"
 
 sketchybar \
-  --add item vpn.tailscale popup.vpn --set vpn.tailscale "${popup_item[@]}" icon="" label="Tailscale: —" \
-  --add item vpn.toggle popup.vpn --set vpn.toggle "${popup_item[@]}" icon="" icon.color="$GREEN" label="Connect Tailscale" \
-    click_script="$PLUGIN_DIR/vpn.sh toggle_ts" \
-  --add item vpn.other popup.vpn --set vpn.other "${popup_item[@]}" icon="" label="Other VPN: None" \
-  --add item vpn.settings popup.vpn --set vpn.settings "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open Network Settings" \
-    click_script='open "x-apple.systempreferences:com.apple.Network-Settings.extension"; sketchybar --set vpn popup.drawing=off'
+  --add item vpn.tailscale popup.vpn --set vpn.tailscale "${popup_item[@]}" icon="" label="Tailscale: —"
+add_popup_button vpn.toggle popup.vpn icon="" icon.color="$GREEN" label="Connect Tailscale" \
+  click_script="$PLUGIN_DIR/vpn.sh toggle_ts"
+sketchybar \
+  --add item vpn.other popup.vpn --set vpn.other "${popup_item[@]}" icon="" label="Other VPN: None"
+add_popup_button vpn.settings popup.vpn icon="" icon.color="$BLUE" label="Open Network Settings" \
+  click_script='open "x-apple.systempreferences:com.apple.Network-Settings.extension"; sketchybar --set vpn popup.drawing=off'
 
 sketchybar --add item github right \
   --subscribe github mouse.clicked mouse.exited.global \
@@ -392,12 +405,10 @@ sketchybar --add item github right \
     script="$PLUGIN_DIR/github.sh"
 
 for idx in 0 1 2 3 4; do
-  sketchybar --add item "github.item$idx" popup.github \
-    --set "github.item$idx" "${popup_item[@]}" icon="" drawing=off
+  add_popup_button "github.item$idx" popup.github icon="" drawing=off
 done
-sketchybar --add item github.open popup.github \
-  --set github.open "${popup_item[@]}" icon="" icon.color="$BLUE" label="Open github.com/notifications" \
-    click_script='open "https://github.com/notifications"; sketchybar --set github popup.drawing=off'
+add_popup_button github.open popup.github icon="" icon.color="$BLUE" label="Open github.com/notifications" \
+  click_script='open "https://github.com/notifications"; sketchybar --set github popup.drawing=off'
 
 sketchybar --add item badges right \
   --subscribe badges mouse.clicked mouse.exited.global \
@@ -413,8 +424,7 @@ sketchybar --add item badges right \
     script="$PLUGIN_DIR/badges.sh"
 
 for idx in 0 1 2 3 4; do
-  sketchybar --add item "badges.item$idx" popup.badges \
-    --set "badges.item$idx" "${popup_item[@]}" icon="" icon.color="$RED" drawing=off
+  add_popup_button "badges.item$idx" popup.badges icon="" icon.color="$RED" drawing=off
 done
 
 # Trigger initial render for all items and AeroSpace workspaces
