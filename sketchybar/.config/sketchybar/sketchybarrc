@@ -74,33 +74,7 @@ sketchybar --add event aerospace_mode_change
 sketchybar --add event input_source_change "AppleSelectedInputSourcesChangedNotification"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# LEFT — AeroSpace dynamic workspaces (1..9, batched single-call updater + app icons)
-# ──────────────────────────────────────────────────────────────────────────────
-for sid in 1 2 3 4 5 6 7 8 9; do
-  sketchybar --add item "aerospace.$sid" left \
-    --set "aerospace.$sid" \
-      drawing=off \
-      icon="$sid" \
-      icon.padding_left=7 \
-      icon.padding_right=5 \
-      label.padding_left=0 \
-      label.padding_right=7 \
-      label.drawing=off \
-      background.color="$SURFACE0" \
-      icon.color="$SUBTEXT0" \
-      click_script="aerospace workspace $sid"
-done
-
-# Hidden single controller updates all 9 pills in one IPC batch (zero switch queue)
-sketchybar --add item aerospace_controller left \
-  --subscribe aerospace_controller aerospace_workspace_change front_app_switched \
-  --set aerospace_controller \
-    drawing=off \
-    updates=on \
-    script="$PLUGIN_DIR/aerospace_workspaces.sh"
-
-# ──────────────────────────────────────────────────────────────────────────────
-# LEFT — AeroSpace Mode Indicator & Shortcuts Cheat-Sheet Popup
+# LEFT — AeroSpace Mode Indicator & Shortcuts Cheat-Sheet Popup (far-left badge)
 # ──────────────────────────────────────────────────────────────────────────────
 sketchybar --add item aerospace_mode left \
   --subscribe aerospace_mode aerospace_mode_change mouse.clicked mouse.exited.global \
@@ -132,8 +106,43 @@ sketchybar \
   --set aerospace_mode.s5 "${popup_item[@]}" icon="" label="Opt+F / Shift+Space     Fullscreen / Float" \
   --add item aerospace_mode.s6 popup.aerospace_mode \
   --set aerospace_mode.s6 "${popup_item[@]}" icon="" label="Opt+/  ·  Opt+,         Tiles / Accordion" \
-  --add item aerospace_mode.s7 popup.aerospace_mode \
-  --set aerospace_mode.s7 "${popup_item[@]}" icon="" icon.color="$RED" label="Service: H/J/K/L, S/G resize · B bal · F flat · R reload"
+  --add item aerospace_mode.sv1 popup.aerospace_mode \
+  --set aerospace_mode.sv1 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  H / L          Resize width -50 / +50" \
+  --add item aerospace_mode.sv2 popup.aerospace_mode \
+  --set aerospace_mode.sv2 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  J / K          Resize height +50 / -50" \
+  --add item aerospace_mode.sv3 popup.aerospace_mode \
+  --set aerospace_mode.sv3 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  S / G          Smart shrink / grow" \
+  --add item aerospace_mode.sv4 popup.aerospace_mode \
+  --set aerospace_mode.sv4 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  B / F / R      Balance / Flatten / Reload" \
+  --add item aerospace_mode.sv5 popup.aerospace_mode \
+  --set aerospace_mode.sv5 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  Esc            Exit service mode"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# LEFT — AeroSpace dynamic workspaces (1..9, batched single-call updater + app icons)
+# ──────────────────────────────────────────────────────────────────────────────
+for sid in 1 2 3 4 5 6 7 8 9; do
+  sketchybar --add item "aerospace.$sid" left \
+    --set "aerospace.$sid" \
+      drawing=off \
+      icon="$sid" \
+      icon.padding_left=7 \
+      icon.padding_right=5 \
+      label.font="JetBrainsMonoNL Nerd Font Mono:Regular:15.0" \
+      label.padding_left=0 \
+      label.padding_right=7 \
+      label.drawing=off \
+      background.color="$SURFACE0" \
+      icon.color="$SUBTEXT0" \
+      click_script="aerospace workspace $sid"
+done
+
+# Hidden single controller updates all 9 pills in one IPC batch (zero switch queue)
+sketchybar --add item aerospace_controller left \
+  --subscribe aerospace_controller aerospace_workspace_change front_app_switched \
+  --set aerospace_controller \
+    drawing=off \
+    updates=on \
+    script="$PLUGIN_DIR/aerospace_workspaces.sh"
 
 # ──────────────────────────────────────────────────────────────────────────────
 # LEFT — Frontmost application name (display only, no pill)
@@ -289,10 +298,10 @@ sketchybar \
 sketchybar --add item mic right \
   --subscribe mic mouse.clicked mouse.exited.global \
   --set mic \
-    background.color="$SURFACE0" \
+    background.color="$PINK" \
     icon="" \
-    icon.color="$TEXT" \
-    label.color="$TEXT" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
     popup.align=right \
     update_freq=30 \
     script="$PLUGIN_DIR/mic.sh"
@@ -306,10 +315,10 @@ sketchybar \
 sketchybar --add item input_source right \
   --subscribe input_source input_source_change \
   --set input_source \
-    background.color="$SURFACE0" \
+    background.color="$LAVENDER" \
     icon="" \
-    icon.color="$SUBTEXT0" \
-    label.color="$TEXT" \
+    icon.color="$PILL_FG" \
+    label.color="$PILL_FG" \
     update_freq=10 \
     script="$PLUGIN_DIR/input_source.sh" \
     click_script='open "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"'

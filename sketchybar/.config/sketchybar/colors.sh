@@ -25,6 +25,8 @@ if [[ "$THEME_MODE" == "light" ]]; then
   YELLOW=0xffdf8e1d
   PEACH=0xfffe640b
   RED=0xffd20f39
+  LAVENDER=0xff7287fd
+  PINK=0xffea76cb
   PILL_FG="$BASE"
 else
   # Catppuccin Macchiato
@@ -43,5 +45,7 @@ else
   YELLOW=0xffeed49f
   PEACH=0xfff5a97f
   RED=0xffed8796
+  LAVENDER=0xffb7bdf8
+  PINK=0xfff5bde6
   PILL_FG="$MANTLE"
 fi

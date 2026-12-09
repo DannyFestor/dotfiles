@@ -61,9 +61,9 @@ if [ "$VOL" = "missing value" ] || ! [[ "$VOL" =~ ^[0-9]+$ ]]; then
     --set mic \
       icon="" \
       label="Ext" \
-      background.color="$SURFACE0" \
-      icon.color="$TEXT" \
-      label.color="$TEXT" \
+      background.color="$PINK" \
+      icon.color="$PILL_FG" \
+      label.color="$PILL_FG" \
     --set mic.device label="Input: ${DEV:-External Interface}" \
     --set mic.toggle label="Hardware gain (controlled on device)" click_script=""
   exit 0
@@ -83,8 +83,8 @@ else
     --set mic \
       icon="" \
       label="${VOL}%" \
-      background.color="$SURFACE0" \
-      icon.color="$TEXT" \
-      label.color="$TEXT" \
+      background.color="$PINK" \
+      icon.color="$PILL_FG" \
+      label.color="$PILL_FG" \
     --set mic.toggle label="Mute Mic" click_script="$CONFIG_DIR/plugins/mic.sh toggle_mute"
 fi
