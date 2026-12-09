@@ -36,8 +36,13 @@ case "${1:-}" in
     ;;
   "")
     if [ "${SENDER:-}" = "mouse.clicked" ]; then
-      sketchybar --set media popup.drawing=toggle
-      exit 0
+      if [ "${BUTTON:-}" = "right" ]; then
+        media-control toggle-play-pause >/dev/null 2>&1 || true
+        sleep 0.15
+      else
+        sketchybar --set media popup.drawing=toggle
+        exit 0
+      fi
     fi
     ;;
 esac
