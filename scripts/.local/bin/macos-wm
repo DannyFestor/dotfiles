@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Manage the trial macOS Omarchy-style desktop stack
+# (AeroSpace + SketchyBar + JankyBorders) in one command.
+#
+# Usage: macos-wm <start|stop|status>
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+usage() {
+  cat <<'EOF'
+Usage: macos-wm <start|stop|status>
+
+Commands:
+  start   Start AeroSpace, SketchyBar, and JankyBorders (idempotent)
+  stop    Stop AeroSpace, SketchyBar, and JankyBorders cleanly
+  status  Show running status of each component and active theme mode
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "macos-wm is only supported on macOS." >&2
+  exit 1
+fi
+
+is_aerospace_installed() {
+  [[ -d "/Applications/AeroSpace.app" ]] || [[ -d "$HOME/Applications/AeroSpace.app" ]] || command -v aerospace >/dev/null 2>&1
+}
+
+is_running() {
+  pgrep -x "$1" >/dev/null 2>&1
+}
+
+brew_service_started() {
+  local svc="$1"
+  command -v brew >/dev/null 2>&1 && brew services list 2>/dev/null | awk -v s="$svc" '$1 == s && $2 == "started" { found=1 } END { exit !found }'
+}
+
+start_stack() {
+  # 1. AeroSpace
+  if is_aerospace_installed; then
+    if is_running "AeroSpace"; then
+      echo "[ok] AeroSpace already running"
+    else
+      open -a AeroSpace
+      echo "[ok] Started AeroSpace"
+    fi
+  else
+    echo "[warn] AeroSpace not installed (run ./install --packages)"
+  fi
+
+  # 2. SketchyBar
+  if command -v sketchybar >/dev/null 2>&1; then
+    if is_running "sketchybar"; then
+      sketchybar --reload >/dev/null 2>&1 || true
+      echo "[ok] Reloaded SketchyBar"
+    elif command -v brew >/dev/null 2>&1; then
+      brew services start sketchybar >/dev/null 2>&1 || true
+      echo "[ok] Started SketchyBar"
+    else
+      sketchybar >/dev/null 2>&1 &
+      echo "[ok] Started SketchyBar"
+    fi
+  else
+    echo "[warn] SketchyBar not installed (run ./install --packages)"
+  fi
+
+  # 3. JankyBorders
+  if command -v borders >/dev/null 2>&1; then
+    local borders_rc="${XDG_CONFIG_HOME:-$HOME/.config}/borders/bordersrc"
+    if is_running "borders"; then
+      [[ -x "$borders_rc" ]] && "$borders_rc" >/dev/null 2>&1 || true
+      echo "[ok] Updated JankyBorders"
+    elif command -v brew >/dev/null 2>&1; then
+      brew services start borders >/dev/null 2>&1 || true
+      echo "[ok] Started JankyBorders"
+    elif [[ -x "$borders_rc" ]]; then
+      "$borders_rc" >/dev/null 2>&1 &
+      echo "[ok] Started JankyBorders"
+    fi
+  else
+    echo "[warn] JankyBorders (borders) not installed (run ./install --packages)"
+  fi
+}
+
+stop_stack() {
+  # 1. AeroSpace
+  if is_running "AeroSpace"; then
+    osascript -e 'tell application "AeroSpace" to quit' >/dev/null 2>&1 || pkill -x AeroSpace >/dev/null 2>&1 || true
+    echo "[ok] Stopped AeroSpace"
+  else
+    echo "[ok] AeroSpace already stopped"
+  fi
+
+  # 2. SketchyBar
+  if brew_service_started "sketchybar"; then
+    brew services stop sketchybar >/dev/null 2>&1 || true
+    echo "[ok] Stopped SketchyBar"
+  elif is_running "sketchybar"; then
+    pkill -x sketchybar >/dev/null 2>&1 || true
+    echo "[ok] Stopped SketchyBar"
+  else
+    echo "[ok] SketchyBar already stopped"
+  fi
+
+  # 3. JankyBorders
+  if brew_service_started "borders"; then
+    brew services stop borders >/dev/null 2>&1 || true
+    echo "[ok] Stopped JankyBorders"
+  elif is_running "borders"; then
+    pkill -x borders >/dev/null 2>&1 || true
+    echo "[ok] Stopped JankyBorders"
+  else
+    echo "[ok] JankyBorders already stopped"
+  fi
+}
+
+show_status() {
+  local state_file="${XDG_CONFIG_HOME:-$HOME/.config}/theme/mode"
+  local theme="dark"
+  [[ -f "$state_file" ]] && theme="$(tr -d '[:space:]' < "$state_file")"
+
+  if ! is_aerospace_installed; then
+    echo "AeroSpace:    not installed"
+  elif is_running "AeroSpace"; then
+    echo "AeroSpace:    running"
+  else
+    echo "AeroSpace:    stopped"
+  fi
+
+  if ! command -v sketchybar >/dev/null 2>&1; then
+    echo "SketchyBar:   not installed"
+  elif is_running "sketchybar"; then
+    echo "SketchyBar:   running"
+  else
+    echo "SketchyBar:   stopped"
+  fi
+
+  if ! command -v borders >/dev/null 2>&1; then
+    echo "JankyBorders: not installed"
+  elif is_running "borders"; then
+    echo "JankyBorders: running"
+  else
+    echo "JankyBorders: stopped"
+  fi
+
+  echo "Theme mode:   $theme"
+}
+
+case "${1:-}" in
+  start)  start_stack ;;
+  stop)   stop_stack ;;
+  status) show_status ;;
+  *)
+    usage >&2
+    exit 64
+    ;;
+esac
