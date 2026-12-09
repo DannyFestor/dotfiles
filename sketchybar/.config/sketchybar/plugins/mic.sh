@@ -98,10 +98,27 @@ case "${1:-}" in
     ;;
   "")
     if [ "${SENDER:-}" = "mouse.clicked" ]; then
-      DEV="$(get_input_device)"
-      populate_input_popup "$DEV"
-      sketchybar --set mic popup.drawing=toggle
-      exit 0
+      if [ "${BUTTON:-}" = "right" ]; then
+        VOL="$(get_input_vol)"
+        if [[ "$VOL" =~ ^[0-9]+$ ]]; then
+          if [ "$VOL" -eq 0 ]; then
+            RESTORE=75
+            if [ -f "$STATE_FILE" ]; then
+              SAVED="$(tr -d '[:space:]' < "$STATE_FILE")"
+              [[ "$SAVED" =~ ^[1-9][0-9]*$ ]] && RESTORE="$SAVED"
+            fi
+            osascript -e "set volume input volume $RESTORE" 2>/dev/null || true
+          else
+            printf '%s\n' "$VOL" > "$STATE_FILE"
+            osascript -e 'set volume input volume 0' 2>/dev/null || true
+          fi
+        fi
+      else
+        DEV="$(get_input_device)"
+        populate_input_popup "$DEV"
+        sketchybar --set mic popup.drawing=toggle
+        exit 0
+      fi
     fi
     ;;
 esac
@@ -113,10 +130,8 @@ if [ "$VOL" = "missing value" ] || ! [[ "$VOL" =~ ^[0-9]+$ ]]; then
   sketchybar \
     --set mic \
       icon="" \
-      label="Ext" \
       background.color="$PINK" \
       icon.color="$PILL_FG" \
-      label.color="$PILL_FG" \
     --set mic.toggle drawing=off
   exit 0
 fi
@@ -125,18 +140,14 @@ if [ "$VOL" -eq 0 ]; then
   sketchybar \
     --set mic \
       icon="" \
-      label="Muted" \
       background.color="$RED" \
       icon.color="$PILL_FG" \
-      label.color="$PILL_FG" \
     --set mic.toggle drawing=on label="Unmute Mic" click_script="$CONFIG_DIR/plugins/mic.sh toggle_mute"
 else
   sketchybar \
     --set mic \
       icon="" \
-      label="${VOL}%" \
       background.color="$PINK" \
       icon.color="$PILL_FG" \
-      label.color="$PILL_FG" \
     --set mic.toggle drawing=on label="Mute Mic" click_script="$CONFIG_DIR/plugins/mic.sh toggle_mute"
 fi

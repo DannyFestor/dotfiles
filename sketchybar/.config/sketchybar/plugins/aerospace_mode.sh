@@ -72,7 +72,18 @@ case "${SENDER:-}" in
     render_mode "$(get_mode)"
     ;;
   mouse.clicked)
-    sketchybar --set aerospace_mode popup.drawing=toggle
+    if [ "${BUTTON:-}" = "right" ]; then
+      CUR="$(get_mode)"
+      if [ "$CUR" = "service" ]; then
+        aerospace mode main 2>/dev/null || true
+        render_mode "main"
+      else
+        aerospace mode service 2>/dev/null || true
+        render_mode "service"
+      fi
+    else
+      sketchybar --set aerospace_mode popup.drawing=toggle
+    fi
     ;;
   mouse.exited.global)
     # Keep popup open while actively in service mode; auto-close in main mode

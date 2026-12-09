@@ -45,26 +45,12 @@ fi
 if [ -z "$IP" ]; then
   sketchybar --set "$NAME" \
     icon="" \
-    label="Off" \
     background.color="$SURFACE0" \
-    icon.color="$SUBTEXT0" \
-    label.color="$SUBTEXT0"
+    icon.color="$SUBTEXT0"
   exit 0
-fi
-
-if [ -z "$SSID" ] || [ "$SSID" = "<redacted>" ]; then
-  LABEL="Wi-Fi"
-else
-  LABEL="$SSID"
-fi
-
-if [ "${#LABEL}" -gt 14 ]; then
-  LABEL="${LABEL:0:13}…"
 fi
 
 sketchybar --set "$NAME" \
   icon="" \
-  label="$LABEL" \
   background.color="$TEAL" \
-  icon.color="$PILL_FG" \
-  label.color="$PILL_FG"
+  icon.color="$PILL_FG"

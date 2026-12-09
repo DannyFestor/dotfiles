@@ -58,25 +58,14 @@ elif [ "${SENDER:-}" = "mouse.clicked" ]; then
   exit 0
 fi
 
-if [ "$TS_STATE" = "Running" ]; then
+if [ "$TS_STATE" = "Running" ] || [ -n "$OTHER_VPN" ]; then
   sketchybar --set vpn \
     icon="" \
-    label="TS" \
     background.color="$GREEN" \
-    icon.color="$PILL_FG" \
-    label.color="$PILL_FG"
-elif [ -n "$OTHER_VPN" ]; then
-  sketchybar --set vpn \
-    icon="" \
-    label="VPN" \
-    background.color="$GREEN" \
-    icon.color="$PILL_FG" \
-    label.color="$PILL_FG"
+    icon.color="$PILL_FG"
 else
   sketchybar --set vpn \
     icon="" \
-    label="VPN" \
     background.color="$SURFACE0" \
-    icon.color="$SUBTEXT0" \
-    label.color="$SUBTEXT0"
+    icon.color="$SUBTEXT0"
 fi

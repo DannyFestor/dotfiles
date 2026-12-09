@@ -79,10 +79,14 @@ case "${1:-}" in
     ;;
   "")
     if [ "${SENDER:-}" = "mouse.clicked" ]; then
-      DEV="$(get_output_device)"
-      populate_device_popup "$DEV"
-      sketchybar --set volume popup.drawing=toggle
-      exit 0
+      if [ "${BUTTON:-}" = "right" ]; then
+        osascript -e 'set volume output muted (not (output muted of (get volume settings)))' 2>/dev/null || true
+      else
+        DEV="$(get_output_device)"
+        populate_device_popup "$DEV"
+        sketchybar --set volume popup.drawing=toggle
+        exit 0
+      fi
     fi
     ;;
 esac
@@ -96,23 +100,11 @@ MUTED="$(osascript -e 'output muted of (get volume settings)' 2>/dev/null || ech
 
 # Hardware audio interfaces (e.g. USB DAC/mixer) report "missing value"
 if [ "$VOLUME" = "missing value" ] || ! [[ "$VOLUME" =~ ^[0-9]+$ ]]; then
-  DEV="$(get_output_device)"
-  SHORT="Ext"
-  if [ -n "$DEV" ]; then
-    LAST="${DEV##* }"
-    if [ "${#LAST}" -le 10 ]; then
-      SHORT="$LAST"
-    else
-      SHORT="${DEV:0:9}…"
-    fi
-  fi
   sketchybar \
     --set volume \
       icon="" \
-      label="$SHORT" \
       background.color="$PEACH" \
       icon.color="$PILL_FG" \
-      label.color="$PILL_FG" \
     --set volume.mute drawing=off
   exit 0
 fi
@@ -121,10 +113,8 @@ if [ "$MUTED" = "true" ] || [ "$VOLUME" -eq 0 ]; then
   sketchybar \
     --set volume \
       icon="" \
-      label="Muted" \
       background.color="$SURFACE0" \
       icon.color="$SUBTEXT0" \
-      label.color="$SUBTEXT0" \
     --set volume.mute drawing=on label="Unmute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"
   exit 0
 fi
@@ -138,8 +128,6 @@ fi
 sketchybar \
   --set volume \
     icon="$ICON" \
-    label="${VOLUME}%" \
     background.color="$PEACH" \
     icon.color="$PILL_FG" \
-    label.color="$PILL_FG" \
   --set volume.mute drawing=on label="Mute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"

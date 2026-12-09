@@ -54,15 +54,11 @@ fi
 if [ "$POWER" = "1" ]; then
   sketchybar --set "$NAME" \
     icon="" \
-    label="On" \
     background.color="$SAPPHIRE" \
-    icon.color="$PILL_FG" \
-    label.color="$PILL_FG"
+    icon.color="$PILL_FG"
 else
   sketchybar --set "$NAME" \
     icon="" \
-    label="Off" \
     background.color="$SURFACE0" \
-    icon.color="$SUBTEXT0" \
-    label.color="$SUBTEXT0"
+    icon.color="$SUBTEXT0"
 fi

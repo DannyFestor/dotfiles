@@ -79,8 +79,8 @@ else
   BAR_LABEL="$TITLE"
 fi
 
-if [ "${#BAR_LABEL}" -gt 38 ]; then
-  BAR_LABEL="${BAR_LABEL:0:37}…"
+if [ "${#BAR_LABEL}" -gt 32 ]; then
+  BAR_LABEL="${BAR_LABEL:0:31}…"
 fi
 
 POPUP_TITLE="$TITLE"
