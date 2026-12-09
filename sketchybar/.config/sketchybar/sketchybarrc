@@ -61,9 +61,9 @@ popup_item=(
   icon.padding_left=10
   icon.padding_right=6
   label.padding_left=4
-  label.padding_right=12
-  padding_left=2
-  padding_right=2
+  label.padding_right=10
+  padding_left=4
+  padding_right=4
 )
 
 popup_button=(
@@ -103,33 +103,34 @@ sketchybar --add item aerospace_mode left \
     script="$PLUGIN_DIR/aerospace_mode.sh"
 
 add_popup_button aerospace_mode.toggle popup.aerospace_mode \
+  width=390 \
   icon="" \
   label="Enter Service Mode  (Opt+Shift+S)" \
   click_script="$PLUGIN_DIR/aerospace_mode.sh toggle_mode"
 
 sketchybar \
   --add item aerospace_mode.s1 popup.aerospace_mode \
-  --set aerospace_mode.s1 "${popup_item[@]}" icon="" label="Opt+1..9 / Shift+1..9   Switch / Move workspace" \
+  --set aerospace_mode.s1 "${popup_item[@]}" width=390 icon="" label="Opt+1..9 / Shift+1..9   Switch / Move workspace" \
   --add item aerospace_mode.s2 popup.aerospace_mode \
-  --set aerospace_mode.s2 "${popup_item[@]}" icon="" label="Opt+H/J/K/L (+Shift)    Focus / Move window" \
+  --set aerospace_mode.s2 "${popup_item[@]}" width=390 icon="" label="Opt+H/J/K/L (+Shift)    Focus / Move window" \
   --add item aerospace_mode.s3 popup.aerospace_mode \
-  --set aerospace_mode.s3 "${popup_item[@]}" icon="" label="Opt+M / Shift+M         Focus / Move monitor" \
+  --set aerospace_mode.s3 "${popup_item[@]}" width=390 icon="" label="Opt+M / Shift+M         Focus / Move monitor" \
   --add item aerospace_mode.s4 popup.aerospace_mode \
-  --set aerospace_mode.s4 "${popup_item[@]}" icon="" label="Opt+Tab / Shift+Tab     Prev WS / Move WS screen" \
+  --set aerospace_mode.s4 "${popup_item[@]}" width=390 icon="" label="Opt+Tab / Shift+Tab     Prev WS / Move WS screen" \
   --add item aerospace_mode.s5 popup.aerospace_mode \
-  --set aerospace_mode.s5 "${popup_item[@]}" icon="" label="Opt+F / Shift+Space     Fullscreen / Float" \
+  --set aerospace_mode.s5 "${popup_item[@]}" width=390 icon="" label="Opt+F / Shift+Space     Fullscreen / Float" \
   --add item aerospace_mode.s6 popup.aerospace_mode \
-  --set aerospace_mode.s6 "${popup_item[@]}" icon="" label="Opt+/  ·  Opt+,         Tiles / Accordion" \
+  --set aerospace_mode.s6 "${popup_item[@]}" width=390 icon="" label="Opt+/  ·  Opt+,         Tiles / Accordion" \
   --add item aerospace_mode.sv1 popup.aerospace_mode \
-  --set aerospace_mode.sv1 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  H / L          Resize width -50 / +50" \
+  --set aerospace_mode.sv1 "${popup_item[@]}" width=390 icon="" icon.color="$RED" label="Service  H / L          Resize width -50 / +50" \
   --add item aerospace_mode.sv2 popup.aerospace_mode \
-  --set aerospace_mode.sv2 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  J / K          Resize height +50 / -50" \
+  --set aerospace_mode.sv2 "${popup_item[@]}" width=390 icon="" icon.color="$RED" label="Service  J / K          Resize height +50 / -50" \
   --add item aerospace_mode.sv3 popup.aerospace_mode \
-  --set aerospace_mode.sv3 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  S / G          Smart shrink / grow" \
+  --set aerospace_mode.sv3 "${popup_item[@]}" width=390 icon="" icon.color="$RED" label="Service  S / G          Smart shrink / grow" \
   --add item aerospace_mode.sv4 popup.aerospace_mode \
-  --set aerospace_mode.sv4 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  B / F / R      Balance / Flatten / Reload" \
+  --set aerospace_mode.sv4 "${popup_item[@]}" width=390 icon="" icon.color="$RED" label="Service  B / F / R      Balance / Flatten / Reload" \
   --add item aerospace_mode.sv5 popup.aerospace_mode \
-  --set aerospace_mode.sv5 "${popup_item[@]}" icon="" icon.color="$RED" label="Service  Esc            Exit service mode"
+  --set aerospace_mode.sv5 "${popup_item[@]}" width=390 icon="" icon.color="$RED" label="Service  Esc            Exit service mode"
 
 # ──────────────────────────────────────────────────────────────────────────────
 # LEFT — AeroSpace dynamic workspaces (1..9, batched single-call updater + app icons)
@@ -197,15 +198,15 @@ sketchybar \
     padding_left=10 \
     padding_right=10 \
   --add item media.title popup.media \
-  --set media.title "${popup_item[@]}" icon="" icon.color="$MAUVE" label="—" \
+  --set media.title "${popup_item[@]}" width=340 icon="" icon.color="$MAUVE" label="—" \
   --add item media.artist popup.media \
-  --set media.artist "${popup_item[@]}" icon="" icon.color="$SUBTEXT0" label.color="$SUBTEXT0" label="—"
+  --set media.artist "${popup_item[@]}" width=340 icon="" icon.color="$SUBTEXT0" label.color="$SUBTEXT0" label="—"
 
-add_popup_button media.prev popup.media icon="" icon.color="$BLUE" label="Previous" \
+add_popup_button media.prev popup.media width=340 icon="" icon.color="$BLUE" label="Previous" \
   click_script="$PLUGIN_DIR/media.sh prev"
-add_popup_button media.play popup.media icon="" icon.color="$GREEN" label="Play / Pause" \
+add_popup_button media.play popup.media width=340 icon="" icon.color="$GREEN" label="Play / Pause" \
   click_script="$PLUGIN_DIR/media.sh playpause"
-add_popup_button media.next popup.media icon="" icon.color="$BLUE" label="Next" \
+add_popup_button media.next popup.media width=340 icon="" icon.color="$BLUE" label="Next" \
   click_script="$PLUGIN_DIR/media.sh next"
 
 sketchybar --add item weather center \
@@ -222,15 +223,15 @@ sketchybar --add item weather center \
 
 sketchybar \
   --add item weather.header popup.weather \
-  --set weather.header "${popup_item[@]}" icon="" icon.color="$YELLOW" label="Loading forecast…" \
+  --set weather.header "${popup_item[@]}" width=300 icon="" icon.color="$YELLOW" label="Loading forecast…" \
   --add item weather.day0 popup.weather \
-  --set weather.day0 "${popup_item[@]}" icon="—" label="Today" \
+  --set weather.day0 "${popup_item[@]}" width=300 icon="—" label="Today" \
   --add item weather.day1 popup.weather \
-  --set weather.day1 "${popup_item[@]}" icon="—" label="Tomorrow" \
+  --set weather.day1 "${popup_item[@]}" width=300 icon="—" label="Tomorrow" \
   --add item weather.day2 popup.weather \
-  --set weather.day2 "${popup_item[@]}" icon="—" label="Day +2"
+  --set weather.day2 "${popup_item[@]}" width=300 icon="—" label="Day +2"
 
-add_popup_button weather.open popup.weather icon="" icon.color="$BLUE" label="Open forecast in browser" \
+add_popup_button weather.open popup.weather width=300 icon="" icon.color="$BLUE" label="Open forecast in browser" \
   click_script='open "https://wttr.in/?format=3"; sketchybar --set weather popup.drawing=off'
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -249,12 +250,12 @@ sketchybar --add item clock right \
     script="$PLUGIN_DIR/clock.sh"
 
 sketchybar \
-  --add item clock.tz1 popup.clock --set clock.tz1 "${popup_item[@]}" icon="" label="Tokyo" \
-  --add item clock.tz2 popup.clock --set clock.tz2 "${popup_item[@]}" icon="" label="Berlin" \
-  --add item clock.tz3 popup.clock --set clock.tz3 "${popup_item[@]}" icon="" label="UTC" \
-  --add item clock.tz4 popup.clock --set clock.tz4 "${popup_item[@]}" icon="" label="Pacific"
+  --add item clock.tz1 popup.clock --set clock.tz1 "${popup_item[@]}" width=250 icon="" label="Tokyo" \
+  --add item clock.tz2 popup.clock --set clock.tz2 "${popup_item[@]}" width=250 icon="" label="Berlin" \
+  --add item clock.tz3 popup.clock --set clock.tz3 "${popup_item[@]}" width=250 icon="" label="UTC" \
+  --add item clock.tz4 popup.clock --set clock.tz4 "${popup_item[@]}" width=250 icon="" label="Pacific"
 
-add_popup_button clock.open popup.clock icon="" icon.color="$BLUE" label="Open Clock App" \
+add_popup_button clock.open popup.clock width=250 icon="" icon.color="$BLUE" label="Open Clock App" \
   click_script='open -a Clock; sketchybar --set clock popup.drawing=off'
 
 sketchybar --add item date right \
@@ -278,10 +279,10 @@ sketchybar --add item battery right \
     script="$PLUGIN_DIR/battery.sh"
 
 sketchybar \
-  --add item battery.source popup.battery --set battery.source "${popup_item[@]}" icon="" label="Power: —" \
-  --add item battery.time popup.battery --set battery.time "${popup_item[@]}" icon="" label="Time: —"
+  --add item battery.source popup.battery --set battery.source "${popup_item[@]}" width=220 icon="" label="Power: —" \
+  --add item battery.time popup.battery --set battery.time "${popup_item[@]}" width=220 icon="" label="Time: —"
 
-add_popup_button battery.settings popup.battery icon="" icon.color="$BLUE" label="Open Battery Settings" \
+add_popup_button battery.settings popup.battery width=220 icon="" icon.color="$BLUE" label="Open Battery Settings" \
   click_script='open "x-apple.systempreferences:com.apple.Battery-Settings.extension"; sketchybar --set battery popup.drawing=off'
 
 sketchybar --add item wifi right \
@@ -296,10 +297,10 @@ sketchybar --add item wifi right \
     script="$PLUGIN_DIR/wifi.sh"
 
 sketchybar \
-  --add item wifi.ssid popup.wifi --set wifi.ssid "${popup_item[@]}" icon="" label="SSID: —" \
-  --add item wifi.ip popup.wifi --set wifi.ip "${popup_item[@]}" icon="" label="IP: —"
+  --add item wifi.ssid popup.wifi --set wifi.ssid "${popup_item[@]}" width=250 icon="" label="SSID: —" \
+  --add item wifi.ip popup.wifi --set wifi.ip "${popup_item[@]}" width=250 icon="" label="IP: —"
 
-add_popup_button wifi.settings popup.wifi icon="" icon.color="$BLUE" label="Open Wi-Fi Settings" \
+add_popup_button wifi.settings popup.wifi width=250 icon="" icon.color="$BLUE" label="Open Wi-Fi Settings" \
   click_script='open "x-apple.systempreferences:com.apple.wifi-settings-extension"; sketchybar --set wifi popup.drawing=off'
 
 sketchybar --add item bluetooth right \
@@ -314,10 +315,10 @@ sketchybar --add item bluetooth right \
     script="$PLUGIN_DIR/bluetooth.sh"
 
 sketchybar \
-  --add item bluetooth.state popup.bluetooth --set bluetooth.state "${popup_item[@]}" icon="" label="Bluetooth: —" \
-  --add item bluetooth.devices popup.bluetooth --set bluetooth.devices "${popup_item[@]}" icon="" label="Connected: —"
+  --add item bluetooth.state popup.bluetooth --set bluetooth.state "${popup_item[@]}" width=250 icon="" label="Bluetooth: —" \
+  --add item bluetooth.devices popup.bluetooth --set bluetooth.devices "${popup_item[@]}" width=250 icon="" label="Connected: —"
 
-add_popup_button bluetooth.settings popup.bluetooth icon="" icon.color="$BLUE" label="Open Bluetooth Settings" \
+add_popup_button bluetooth.settings popup.bluetooth width=250 icon="" icon.color="$BLUE" label="Open Bluetooth Settings" \
   click_script='open "x-apple.systempreferences:com.apple.BluetoothSettings"; sketchybar --set bluetooth popup.drawing=off'
 
 sketchybar --add item volume right \
@@ -332,12 +333,12 @@ sketchybar --add item volume right \
     script="$PLUGIN_DIR/volume.sh"
 
 sketchybar \
-  --add item volume.header popup.volume --set volume.header "${popup_item[@]}" icon="" icon.color="$PEACH" label="Output Devices"
+  --add item volume.header popup.volume --set volume.header "${popup_item[@]}" width=240 icon="" icon.color="$PEACH" label="Output Devices"
 for idx in 0 1 2 3 4 5; do
-  add_popup_button "volume.dev$idx" popup.volume drawing=off
+  add_popup_button "volume.dev$idx" popup.volume width=240 drawing=off
 done
-add_popup_button volume.mute popup.volume icon="" label="Mute Output" drawing=off
-add_popup_button volume.settings popup.volume icon="" icon.color="$BLUE" label="Open Sound Settings" \
+add_popup_button volume.mute popup.volume width=240 icon="" label="Mute Output" drawing=off
+add_popup_button volume.settings popup.volume width=240 icon="" icon.color="$BLUE" label="Open Sound Settings" \
   click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set volume popup.drawing=off'
 
 sketchybar --add item mic right \
@@ -352,12 +353,12 @@ sketchybar --add item mic right \
     script="$PLUGIN_DIR/mic.sh"
 
 sketchybar \
-  --add item mic.header popup.mic --set mic.header "${popup_item[@]}" icon="" icon.color="$PINK" label="Input Devices"
+  --add item mic.header popup.mic --set mic.header "${popup_item[@]}" width=240 icon="" icon.color="$PINK" label="Input Devices"
 for idx in 0 1 2 3 4 5; do
-  add_popup_button "mic.dev$idx" popup.mic drawing=off
+  add_popup_button "mic.dev$idx" popup.mic width=240 drawing=off
 done
-add_popup_button mic.toggle popup.mic icon="" label="Mute Mic" drawing=off
-add_popup_button mic.settings popup.mic icon="" icon.color="$BLUE" label="Open Sound Settings" \
+add_popup_button mic.toggle popup.mic width=240 icon="" label="Mute Mic" drawing=off
+add_popup_button mic.settings popup.mic width=240 icon="" icon.color="$BLUE" label="Open Sound Settings" \
   click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set mic popup.drawing=off'
 
 sketchybar --add item input_source right \
@@ -384,12 +385,12 @@ sketchybar --add item vpn right \
     script="$PLUGIN_DIR/vpn.sh"
 
 sketchybar \
-  --add item vpn.tailscale popup.vpn --set vpn.tailscale "${popup_item[@]}" icon="" label="Tailscale: —"
-add_popup_button vpn.toggle popup.vpn icon="" icon.color="$GREEN" label="Connect Tailscale" \
+  --add item vpn.tailscale popup.vpn --set vpn.tailscale "${popup_item[@]}" width=250 icon="" label="Tailscale: —"
+add_popup_button vpn.toggle popup.vpn width=250 icon="" icon.color="$GREEN" label="Connect Tailscale" \
   click_script="$PLUGIN_DIR/vpn.sh toggle_ts"
 sketchybar \
-  --add item vpn.other popup.vpn --set vpn.other "${popup_item[@]}" icon="" label="Other VPN: None"
-add_popup_button vpn.settings popup.vpn icon="" icon.color="$BLUE" label="Open Network Settings" \
+  --add item vpn.other popup.vpn --set vpn.other "${popup_item[@]}" width=250 icon="" label="Other VPN: None"
+add_popup_button vpn.settings popup.vpn width=250 icon="" icon.color="$BLUE" label="Open Network Settings" \
   click_script='open "x-apple.systempreferences:com.apple.Network-Settings.extension"; sketchybar --set vpn popup.drawing=off'
 
 sketchybar --add item github right \
@@ -405,9 +406,9 @@ sketchybar --add item github right \
     script="$PLUGIN_DIR/github.sh"
 
 for idx in 0 1 2 3 4; do
-  add_popup_button "github.item$idx" popup.github icon="" drawing=off
+  add_popup_button "github.item$idx" popup.github width=380 icon="" drawing=off
 done
-add_popup_button github.open popup.github icon="" icon.color="$BLUE" label="Open github.com/notifications" \
+add_popup_button github.open popup.github width=380 icon="" icon.color="$BLUE" label="Open github.com/notifications" \
   click_script='open "https://github.com/notifications"; sketchybar --set github popup.drawing=off'
 
 sketchybar --add item badges right \
@@ -424,7 +425,7 @@ sketchybar --add item badges right \
     script="$PLUGIN_DIR/badges.sh"
 
 for idx in 0 1 2 3 4; do
-  add_popup_button "badges.item$idx" popup.badges icon="" icon.color="$RED" drawing=off
+  add_popup_button "badges.item$idx" popup.badges width=200 icon="" icon.color="$RED" drawing=off
 done
 
 # Trigger initial render for all items and AeroSpace workspaces
