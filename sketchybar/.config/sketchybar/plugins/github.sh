@@ -51,15 +51,7 @@ if [ "$COUNT" -gt 0 ]; then
       label.color="$PILL_FG"
   )
 else
-  ARGS+=(
-    --set github
-      drawing=on
-      icon=""
-      label="0"
-      background.color="$SURFACE0"
-      icon.color="$SUBTEXT0"
-      label.color="$SUBTEXT0"
-  )
+  ARGS+=(--set github drawing=off popup.drawing=off)
 fi
 
 for idx in 0 1 2 3 4; do
