@@ -39,13 +39,18 @@ PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
 [key-mapping]
 preset = 'qwerty'
 
-# Clean inner/outer gaps with top clearance for SketchyBar (32px height + 6px gap)
+# Clean inner/outer gaps with top clearance for SketchyBar (32px height + 6px gap).
+# The built-in notch display already has a 32px top inset in macOS's visibleFrame,
+# so it only needs the 6px gap below SketchyBar; external monitors need 32 + 6 = 38px.
 [gaps]
 inner.horizontal = 8
 inner.vertical = 8
 outer.left = 8
 outer.bottom = 8
-outer.top = 38
+outer.top = [
+  { monitor.'built-in' = 6 },
+  38,
+]
 outer.right = 8
 
 # ──────────────────────────────────────────────────────────────────────────────
