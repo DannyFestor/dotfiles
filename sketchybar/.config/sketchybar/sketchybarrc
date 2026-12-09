@@ -72,7 +72,6 @@ popup_button=(
 )
 
 icon_pill=(
-  width=26
   icon.font="FiraCode Nerd Font Propo:Bold:13.0"
   icon.align=center
   icon.width=26
