@@ -21,26 +21,26 @@ if ! command -v media-control >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1
   exit 0
 fi
 
-if [ "${SENDER:-}" = "mouse.clicked" ]; then
-  case "${1:-}" in
-    prev)
-      media-control previous-track >/dev/null 2>&1 || true
-      sleep 0.15
-      ;;
-    playpause)
-      media-control toggle-play-pause >/dev/null 2>&1 || true
-      sleep 0.15
-      ;;
-    next)
-      media-control next-track >/dev/null 2>&1 || true
-      sleep 0.15
-      ;;
-    *)
+case "${1:-}" in
+  prev)
+    media-control previous-track >/dev/null 2>&1 || true
+    sleep 0.15
+    ;;
+  playpause)
+    media-control toggle-play-pause >/dev/null 2>&1 || true
+    sleep 0.15
+    ;;
+  next)
+    media-control next-track >/dev/null 2>&1 || true
+    sleep 0.15
+    ;;
+  "")
+    if [ "${SENDER:-}" = "mouse.clicked" ]; then
       sketchybar --set media popup.drawing=toggle
       exit 0
-      ;;
-  esac
-fi
+    fi
+    ;;
+esac
 
 JSON="$(media-control get 2>/dev/null || true)"
 if [ -z "$JSON" ] || [ "$JSON" = "null" ]; then

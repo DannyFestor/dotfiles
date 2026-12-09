@@ -70,41 +70,41 @@ get_input_vol() {
   osascript -e 'input volume of (get volume settings)' 2>/dev/null || echo "missing value"
 }
 
-if [ "${SENDER:-}" = "mouse.clicked" ]; then
-  case "${1:-}" in
-    select)
-      shift
-      TARGET="$*"
-      if [ -n "$TARGET" ] && command -v SwitchAudioSource >/dev/null 2>&1; then
-        SwitchAudioSource -t input -s "$TARGET" >/dev/null 2>&1 || true
-      fi
-      sketchybar --set mic popup.drawing=off
-      ;;
-    toggle_mute)
-      VOL="$(get_input_vol)"
-      if [[ "$VOL" =~ ^[0-9]+$ ]]; then
-        if [ "$VOL" -eq 0 ]; then
-          RESTORE=75
-          if [ -f "$STATE_FILE" ]; then
-            SAVED="$(tr -d '[:space:]' < "$STATE_FILE")"
-            [[ "$SAVED" =~ ^[1-9][0-9]*$ ]] && RESTORE="$SAVED"
-          fi
-          osascript -e "set volume input volume $RESTORE" 2>/dev/null || true
-        else
-          printf '%s\n' "$VOL" > "$STATE_FILE"
-          osascript -e 'set volume input volume 0' 2>/dev/null || true
+case "${1:-}" in
+  select)
+    shift
+    TARGET="$*"
+    if [ -n "$TARGET" ] && command -v SwitchAudioSource >/dev/null 2>&1; then
+      SwitchAudioSource -t input -s "$TARGET" >/dev/null 2>&1 || true
+    fi
+    sketchybar --set mic popup.drawing=off
+    ;;
+  toggle_mute)
+    VOL="$(get_input_vol)"
+    if [[ "$VOL" =~ ^[0-9]+$ ]]; then
+      if [ "$VOL" -eq 0 ]; then
+        RESTORE=75
+        if [ -f "$STATE_FILE" ]; then
+          SAVED="$(tr -d '[:space:]' < "$STATE_FILE")"
+          [[ "$SAVED" =~ ^[1-9][0-9]*$ ]] && RESTORE="$SAVED"
         fi
+        osascript -e "set volume input volume $RESTORE" 2>/dev/null || true
+      else
+        printf '%s\n' "$VOL" > "$STATE_FILE"
+        osascript -e 'set volume input volume 0' 2>/dev/null || true
       fi
-      sketchybar --set mic popup.drawing=off
-      ;;
-    *)
+    fi
+    sketchybar --set mic popup.drawing=off
+    ;;
+  "")
+    if [ "${SENDER:-}" = "mouse.clicked" ]; then
       DEV="$(get_input_device)"
       populate_input_popup "$DEV"
       sketchybar --set mic popup.drawing=toggle
       exit 0
-      ;;
-  esac
-fi
+    fi
+    ;;
+esac
 
 VOL="$(get_input_vol)"
 

@@ -64,28 +64,28 @@ populate_device_popup() {
   sketchybar "${args[@]}"
 }
 
-if [ "${SENDER:-}" = "mouse.clicked" ]; then
-  case "${1:-}" in
-    select)
-      shift
-      TARGET="$*"
-      if [ -n "$TARGET" ] && command -v SwitchAudioSource >/dev/null 2>&1; then
-        SwitchAudioSource -t output -s "$TARGET" >/dev/null 2>&1 || true
-      fi
-      sketchybar --set volume popup.drawing=off
-      ;;
-    toggle_mute)
-      osascript -e 'set volume output muted (not (output muted of (get volume settings)))' 2>/dev/null || true
-      sketchybar --set volume popup.drawing=off
-      ;;
-    *)
+case "${1:-}" in
+  select)
+    shift
+    TARGET="$*"
+    if [ -n "$TARGET" ] && command -v SwitchAudioSource >/dev/null 2>&1; then
+      SwitchAudioSource -t output -s "$TARGET" >/dev/null 2>&1 || true
+    fi
+    sketchybar --set volume popup.drawing=off
+    ;;
+  toggle_mute)
+    osascript -e 'set volume output muted (not (output muted of (get volume settings)))' 2>/dev/null || true
+    sketchybar --set volume popup.drawing=off
+    ;;
+  "")
+    if [ "${SENDER:-}" = "mouse.clicked" ]; then
       DEV="$(get_output_device)"
       populate_device_popup "$DEV"
       sketchybar --set volume popup.drawing=toggle
       exit 0
-      ;;
-  esac
-fi
+    fi
+    ;;
+esac
 
 if [ "${SENDER:-}" = "volume_change" ] && [[ "${INFO:-}" =~ ^[0-9]+$ ]]; then
   VOLUME="$INFO"
