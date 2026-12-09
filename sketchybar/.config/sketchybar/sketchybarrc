@@ -33,7 +33,7 @@ sketchybar --bar \
 default=(
   padding_left=3
   padding_right=3
-  icon.font="FiraCode Nerd Font Propo:Bold:14.0"
+  icon.font="FiraCode Nerd Font Propo:Bold:12.5"
   label.font="JetBrainsMonoNL Nerd Font:Bold:11.0"
   icon.color="$TEXT"
   label.color="$TEXT"
@@ -72,12 +72,14 @@ popup_button=(
 )
 
 icon_pill=(
-  icon.font="FiraCode Nerd Font Propo:Bold:15.0"
+  width=26
+  icon.font="FiraCode Nerd Font Propo:Bold:13.0"
   icon.align=center
   icon.width=26
   icon.padding_left=0
   icon.padding_right=0
   label.drawing=off
+  label.width=0
   label.padding_left=0
   label.padding_right=0
 )
@@ -105,7 +107,7 @@ sketchybar --add item aerospace_mode left \
   --subscribe aerospace_mode aerospace_mode_change mouse.clicked mouse.exited.global \
   --set aerospace_mode \
     icon="" \
-    icon.font="FiraCode Nerd Font Propo:Bold:15.0" \
+    icon.font="FiraCode Nerd Font Propo:Bold:13.0" \
     icon.align=center \
     icon.padding_left=7 \
     icon.padding_right=7 \
@@ -155,7 +157,7 @@ for sid in 1 2 3 4 5 6 7 8 9; do
       icon="$sid" \
       icon.padding_left=7 \
       icon.padding_right=5 \
-      label.font="FiraCode Nerd Font Propo:Regular:15.0" \
+      label.font="FiraCode Nerd Font Propo:Regular:13.0" \
       label.padding_left=0 \
       label.padding_right=7 \
       label.drawing=off \
