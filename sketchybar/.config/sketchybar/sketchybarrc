@@ -288,14 +288,12 @@ add_popup_button battery.settings popup.battery width=220 icon="" icon.color=
 sketchybar --add item wifi right \
   --subscribe wifi wifi_change mouse.clicked mouse.exited.global \
   --set wifi \
-    background.drawing=off \
+    background.color="$TEAL" \
     icon="" \
-    icon.color="$TEAL" \
-    icon.padding_left=6 \
+    icon.color="$PILL_FG" \
+    icon.padding_left=7 \
     icon.padding_right=7 \
     label.drawing=off \
-    padding_left=1 \
-    padding_right=2 \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/wifi.sh"
@@ -310,14 +308,12 @@ add_popup_button wifi.settings popup.wifi width=250 icon="" icon.color="$BLUE
 sketchybar --add item bluetooth right \
   --subscribe bluetooth mouse.clicked mouse.exited.global \
   --set bluetooth \
-    background.drawing=off \
+    background.color="$SAPPHIRE" \
     icon="" \
-    icon.color="$SAPPHIRE" \
-    icon.padding_left=6 \
-    icon.padding_right=6 \
+    icon.color="$PILL_FG" \
+    icon.padding_left=7 \
+    icon.padding_right=7 \
     label.drawing=off \
-    padding_left=1 \
-    padding_right=1 \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/bluetooth.sh"
@@ -332,14 +328,12 @@ add_popup_button bluetooth.settings popup.bluetooth width=250 icon="" icon.co
 sketchybar --add item volume right \
   --subscribe volume volume_change mouse.clicked mouse.exited.global \
   --set volume \
-    background.drawing=off \
+    background.color="$PEACH" \
     icon="" \
-    icon.color="$PEACH" \
-    icon.padding_left=6 \
-    icon.padding_right=6 \
+    icon.color="$PILL_FG" \
+    icon.padding_left=7 \
+    icon.padding_right=7 \
     label.drawing=off \
-    padding_left=1 \
-    padding_right=1 \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/volume.sh"
@@ -356,14 +350,12 @@ add_popup_button volume.settings popup.volume width=240 icon="" icon.color="$
 sketchybar --add item mic right \
   --subscribe mic mouse.clicked mouse.exited.global \
   --set mic \
-    background.drawing=off \
+    background.color="$PINK" \
     icon="" \
-    icon.color="$PINK" \
+    icon.color="$PILL_FG" \
     icon.padding_left=7 \
-    icon.padding_right=6 \
+    icon.padding_right=7 \
     label.drawing=off \
-    padding_left=2 \
-    padding_right=1 \
     popup.align=right \
     update_freq=60 \
     script="$PLUGIN_DIR/mic.sh"
@@ -376,14 +368,6 @@ done
 add_popup_button mic.toggle popup.mic width=240 icon="" label="Mute Mic" drawing=off
 add_popup_button mic.settings popup.mic width=240 icon="" icon.color="$BLUE" label="Open Sound Settings" \
   click_script='open "x-apple.systempreferences:com.apple.Sound-Settings.extension"; sketchybar --set mic popup.drawing=off'
-
-# Group compact system icons into one unified Catppuccin pill
-sketchybar --add bracket sys_tray wifi bluetooth volume mic \
-  --set sys_tray \
-    background.drawing=on \
-    background.color="$SURFACE0" \
-    background.corner_radius=5 \
-    background.height=22
 
 sketchybar --add item input_source right \
   --subscribe input_source input_source_change \

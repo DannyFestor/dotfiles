@@ -130,7 +130,8 @@ if [ "$VOL" = "missing value" ] || ! [[ "$VOL" =~ ^[0-9]+$ ]]; then
   sketchybar \
     --set mic \
       icon="" \
-      icon.color="$PINK" \
+      background.color="$PINK" \
+      icon.color="$PILL_FG" \
     --set mic.toggle drawing=off
   exit 0
 fi
@@ -139,12 +140,14 @@ if [ "$VOL" -eq 0 ]; then
   sketchybar \
     --set mic \
       icon="" \
-      icon.color="$RED" \
+      background.color="$RED" \
+      icon.color="$PILL_FG" \
     --set mic.toggle drawing=on label="Unmute Mic" click_script="$CONFIG_DIR/plugins/mic.sh toggle_mute"
 else
   sketchybar \
     --set mic \
       icon="" \
-      icon.color="$PINK" \
+      background.color="$PINK" \
+      icon.color="$PILL_FG" \
     --set mic.toggle drawing=on label="Mute Mic" click_script="$CONFIG_DIR/plugins/mic.sh toggle_mute"
 fi

@@ -45,10 +45,12 @@ fi
 if [ -z "$IP" ]; then
   sketchybar --set "$NAME" \
     icon="" \
+    background.color="$SURFACE0" \
     icon.color="$SUBTEXT0"
   exit 0
 fi
 
 sketchybar --set "$NAME" \
   icon="" \
-  icon.color="$TEAL"
+  background.color="$TEAL" \
+  icon.color="$PILL_FG"

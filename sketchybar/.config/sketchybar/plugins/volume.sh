@@ -103,7 +103,8 @@ if [ "$VOLUME" = "missing value" ] || ! [[ "$VOLUME" =~ ^[0-9]+$ ]]; then
   sketchybar \
     --set volume \
       icon="" \
-      icon.color="$PEACH" \
+      background.color="$PEACH" \
+      icon.color="$PILL_FG" \
     --set volume.mute drawing=off
   exit 0
 fi
@@ -112,6 +113,7 @@ if [ "$MUTED" = "true" ] || [ "$VOLUME" -eq 0 ]; then
   sketchybar \
     --set volume \
       icon="" \
+      background.color="$SURFACE0" \
       icon.color="$SUBTEXT0" \
     --set volume.mute drawing=on label="Unmute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"
   exit 0
@@ -126,5 +128,6 @@ fi
 sketchybar \
   --set volume \
     icon="$ICON" \
-    icon.color="$PEACH" \
+    background.color="$PEACH" \
+    icon.color="$PILL_FG" \
   --set volume.mute drawing=on label="Mute Output" click_script="$CONFIG_DIR/plugins/volume.sh toggle_mute"
