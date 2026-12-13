@@ -2,18 +2,28 @@
 
 # PNPM
 export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
-[[ -d "$PNPM_HOME" ]] && path=("$PNPM_HOME" $path)
+[[ -d "$PNPM_HOME/bin" ]] && path=("$PNPM_HOME/bin" $path)
 
 # Mise (runtime version manager — static activate script cached; _mise_hook runs dynamically)
+# The cached script embeds the PATH at build time, so it also rebuilds when a PATH-editing file changes.
 export MISE_GO_SET_GOBIN=false
 _zsh_mise_init() {
   env -u MISE_SHELL -u __MISE_DIFF -u __MISE_SESSION -u __MISE_ORIG_PATH "$1" activate zsh
 }
+_zsh_mise_bin=""
 if (( $+commands[mise] )); then
-  _zsh_cached_eval mise "$commands[mise]" _zsh_mise_init "$commands[mise]"
+  _zsh_mise_bin="$commands[mise]"
 elif [[ -x "$HOME/.local/bin/mise" ]]; then
-  _zsh_cached_eval mise "$HOME/.local/bin/mise" _zsh_mise_init "$HOME/.local/bin/mise"
+  _zsh_mise_bin="$HOME/.local/bin/mise"
 fi
+if [[ -n "$_zsh_mise_bin" ]]; then
+  _zsh_mise_watch="$_zsh_mise_bin"
+  for _zsh_mise_mod in macos linux path languages tools; do
+    _zsh_mise_watch+=":$_zsh_config_dir/${_zsh_mise_mod}.zsh"
+  done
+  _zsh_cached_eval mise "$_zsh_mise_watch" _zsh_mise_init "$_zsh_mise_bin"
+fi
+unset _zsh_mise_bin _zsh_mise_watch _zsh_mise_mod
 unfunction _zsh_mise_init 2>/dev/null
 
 # Atuin (shell history sync)
